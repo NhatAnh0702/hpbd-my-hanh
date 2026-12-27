@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Mừng Sinh Nhật Mỹ Hạnh!</title>
+
+  <!-- Phông chữ Google hỗ trợ đầy đủ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mali:wght@400;500;600&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Nền họa tiết nhẹ mang sắc thái tươi vui -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="spark sp-1"></span>
+    <span class="spark sp-2"></span>
+    <span class="spark sp-3"></span>
+    <span class="spark sp-4"></span>
+    <span class="spark sp-5"></span>
+    <span class="spark sp-6"></span>
+  </div>
+
+  <!-- Phần đầu trang gọn đẹp -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-pill">Chúc mừng ngày đặc biệt</div>
+      <h1 class="hero-title" id="heroTitle">Chúc Mừng Sinh Nhật!</h1>
+      <p class="hero-name" id="heroName">Mỹ Hạnh</p>
+      <p class="hero-subtitle" id="heroSubtitle"></p>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- 1. BÁNH KEM TƯƠNG TÁC -->
+    <section class="panel cake-panel" id="cake" aria-labelledby="cakeTitle">
+      <div class="cake-grid">
+        <div class="cake-copy">
+          <span class="section-tag tag-coral">Phần 1 · Thổi nến</span>
+          <h2 id="cakeTitle" class="section-title">Thổi nến &amp; Ước một điều thật đẹp</h2>
+          <p id="cakeGuide" class="section-text"></p>
+
+          <div class="cake-status-row">
+            <span class="status-chip" id="candleStatus">Đang sáng: 5 / 5 ngọn nến</span>
+          </div>
+
+          <div class="cake-actions">
+            <button type="button" class="btn btn-primary" id="blowAllBtn">
+              Thổi tắt tất cả nến
+            </button>
+            <button type="button" class="btn btn-ghost" id="relightBtn">
+              Thắp lại nến
+            </button>
+          </div>
+
+          <!-- Thông điệp chúc mừng hiện ra khi tắt hết nến -->
+          <div class="wish-banner" id="wishBanner" role="status" aria-live="polite" hidden>
+            <strong id="afterBlowTitle"></strong>
+            <p id="afterBlowMessage"></p>
+          </div>
+        </div>
+
+        <!-- Chiếc bánh kem sinh nhật vẽ bằng CSS/SVG sắc nét -->
+        <div class="cake-stage">
+          <div class="cake" id="birthdayCake" aria-label="Bánh kem sinh nhật có nến">
+            <div class="candles-row" id="candlesRow"></div>
+
+            <div class="cake-tier tier-top">
+              <div class="frosting frosting-top">
+                <span class="drip d1"></span>
+                <span class="drip d2"></span>
+                <span class="drip d3"></span>
+                <span class="drip d4"></span>
+                <span class="drip d5"></span>
+              </div>
+              <div class="sprinkles sprinkles-top" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="cake-tier tier-bottom">
+              <div class="frosting frosting-bottom">
+                <span class="drip d1"></span>
+                <span class="drip d2"></span>
+                <span class="drip d3"></span>
+                <span class="drip d4"></span>
+                <span class="drip d5"></span>
+                <span class="drip d6"></span>
+              </div>
+              <div class="ribbon-stripe" aria-hidden="true"></div>
+            </div>
+
+            <div class="cake-plate" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CÁC THIỆP LỜI CHÚC -->
+    <section class="panel cards-panel" id="cards" aria-labelledby="cardsHeading">
+      <div class="cards-head">
+        <div>
+          <span class="section-tag tag-sky">Phần 2 · Thiệp lời chúc</span>
+          <h2 id="cardsHeading" class="section-title">Những chiếc thiệp dành cho bạn</h2>
+        </div>
+        <span class="status-chip" id="readProgress">Đã mở 0 / 0 thiệp</span>
+      </div>
+
+      <!-- Chỉ dẫn mở thiệp rõ ràng -->
+      <div class="guide-box" role="note">
+        <div class="guide-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </div>
+        <div>
+          <strong class="guide-title" id="openGuideTitle">Hướng dẫn mở thiệp</strong>
+          <p class="guide-text" id="openGuideText"></p>
+        </div>
+      </div>
+
+      <!-- Lưới phong bì -->
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p id="footerText" class="footer-text"></p>
+    </div>
+  </footer>
+
+  <!-- Hộp thoại đọc nội dung thiệp (sạch sẽ, tối giản, tôn trọng phông chữ) -->
+  <div class="modal-backdrop" id="cardModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalCardTitle">
+      <button type="button" class="modal-close" id="closeCardModal" aria-label="Đóng thiệp">&times;</button>
+
+      <div class="modal-meta">
+        <span class="modal-label" id="modalCardLabel">Thiệp 1</span>
+      </div>
+
+      <article class="letter-sheet">
+        <h3 class="letter-title" id="modalCardTitle"></h3>
+        <div class="letter-body" id="modalCardBody"></div>
+        <p class="letter-signature" id="modalCardSignature"></p>
+      </article>
+
+      <div class="modal-nav">
+        <button type="button" class="btn btn-soft" id="prevCardBtn">&larr; Thiệp trước</button>
+        <button type="button" class="btn btn-primary" id="doneCardBtn">Đóng thiệp</button>
+        <button type="button" class="btn btn-soft" id="nextCardBtn">Thiệp tiếp &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/confetti.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
