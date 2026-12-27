@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chỉnh sửa nội dung — Chúc Mừng Sinh Nhật</title>
+  <title>Chỉnh sửa lời chúc — Mỹ Hạnh</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mali:wght@400;500;600&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mali:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/edit.css" />
 </head>
-<body class="edit-body">
+<body>
   <header class="edit-topbar">
     <div class="container edit-topbar-inner">
       <div>
-        <h1 class="edit-title">Trang chỉnh sửa lời chúc</h1>
-        <p class="edit-sub">Đường dẫn riêng dành cho người viết. Trang chính chỉ hiển thị bánh kem và thiệp.</p>
+        <h1 class="edit-title">Chỉnh sửa nội dung</h1>
+        <p class="edit-sub">Đường dẫn riêng dành cho người viết. Trang chính giữ trải nghiệm trọn vẹn cho Mỹ Hạnh.</p>
       </div>
       <div class="edit-topbar-actions">
         <a href="./" class="btn btn-ghost">Xem trang chính</a>
@@ -29,10 +29,9 @@
   </header>
 
   <main class="container edit-layout">
-    <!-- Cột trái: Form chỉnh sửa -->
     <div class="edit-column">
-      <section class="panel edit-card">
-        <h2 class="edit-section-title">1. Thông tin chung &amp; bánh kem</h2>
+      <section class="edit-card">
+        <h2 class="edit-section-title">Thông tin chung &amp; nghi thức thổi nến</h2>
 
         <div class="edit-row">
           <div class="field">
@@ -40,44 +39,39 @@
             <input id="wRecipientName" type="text" />
           </div>
           <div class="field">
-            <label for="wCandleCount">Số ngọn nến (1–8)</label>
+            <label for="wCandleCount">Số nến (1–8)</label>
             <input id="wCandleCount" type="number" min="1" max="8" />
           </div>
         </div>
 
         <div class="field">
-          <label for="wSiteTitle">Tiêu đề chính</label>
+          <label for="wSiteTitle">Tiêu đề mở đầu (trước tên người nhận)</label>
           <input id="wSiteTitle" type="text" />
         </div>
 
         <div class="field">
-          <label for="wSubtitle">Câu chào mở đầu</label>
+          <label for="wSubtitle">Dòng phụ ngắn ấm áp</label>
           <textarea id="wSubtitle" rows="2"></textarea>
         </div>
 
         <div class="field">
-          <label for="wCakeTitle">Tiêu đề khu vực bánh kem</label>
-          <input id="wCakeTitle" type="text" />
+          <label for="wCakeHint">Gợi ý nhẹ dưới bánh kem</label>
+          <input id="wCakeHint" type="text" />
         </div>
 
         <div class="field">
-          <label for="wCakeGuide">Hướng dẫn thổi nến</label>
-          <textarea id="wCakeGuide" rows="2"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="wAfterBlowTitle">Tiêu đề hiện sau khi tắt hết nến</label>
+          <label for="wAfterBlowTitle">Câu chúc nổi bật sau khi tắt nến</label>
           <input id="wAfterBlowTitle" type="text" />
         </div>
 
         <div class="field">
-          <label for="wAfterBlowMessage">Lời nhắn sau khi tắt hết nến</label>
+          <label for="wAfterBlowMessage">Dòng chúc ngắn sau khi tắt nến</label>
           <textarea id="wAfterBlowMessage" rows="2"></textarea>
         </div>
 
         <div class="field">
-          <label for="wOpenGuideText">Hướng dẫn mở thiệp</label>
-          <textarea id="wOpenGuideText" rows="3"></textarea>
+          <label for="wCardsHint">Gợi ý nhẹ phía trên bàn thiệp</label>
+          <input id="wCardsHint" type="text" />
         </div>
 
         <div class="field">
@@ -86,52 +80,40 @@
         </div>
       </section>
 
-      <section class="panel edit-card">
-        <div class="drawer-cards-header">
-          <h2 class="edit-section-title" style="margin: 0">2. Nội dung các thiệp</h2>
+      <section class="edit-card">
+        <div class="edit-section-head">
+          <h2 class="edit-section-title">Các phong bì lời chúc</h2>
           <button type="button" class="btn btn-soft btn-sm" id="addCardBtn">+ Thêm thiệp</button>
         </div>
         <div id="writerCardsList" class="writer-cards-list"></div>
       </section>
     </div>
 
-    <!-- Cột phải: Chọn phông chữ, xem thử trực tiếp & xuất config.js -->
     <aside class="edit-sidebar">
-      <section class="panel edit-card">
-        <h2 class="edit-section-title">Chọn phông chữ thiệp</h2>
-        <div class="field">
-          <label for="wCardFont">Phông chữ nội dung bên trong thiệp</label>
-          <select id="wCardFont">
-            <option value="be-vietnam">Be Vietnam Pro — Hiện đại, rõ nét</option>
-            <option value="lora">Lora — Trang nhã, kiểu thư tay</option>
-            <option value="quicksand">Quicksand — Tròn trịa, thân thiện</option>
-            <option value="patrick-hand">Patrick Hand — Viết tay tự nhiên, rõ dấu</option>
-            <option value="mali">Mali — Viết tay dễ thương, vui tươi</option>
-          </select>
-        </div>
-
-        <article class="letter-sheet edit-preview-sheet" id="previewSheet">
-          <h3 class="letter-title" id="previewTitle">Mở đầu ngày mới thật vui</h3>
-          <div class="letter-body" id="previewBody"></div>
-          <p class="letter-signature" id="previewSignature">— Người viết</p>
+      <section class="edit-card">
+        <h2 class="edit-section-title">Xem trước tấm thư đầu</h2>
+        <article class="preview-paper">
+          <p class="preview-cover" id="previewCover"></p>
+          <h3 class="preview-title" id="previewTitle"></h3>
+          <div class="preview-body" id="previewBody"></div>
+          <p class="preview-sig" id="previewSig"></p>
         </article>
       </section>
 
-      <section class="panel edit-card">
+      <section class="edit-card">
         <h2 class="edit-section-title">Lưu &amp; cập nhật lên web</h2>
         <p class="edit-hint">
-          Bấm <strong>Lưu xem thử</strong> để lưu tạm trên trình duyệt này. Khi ưng ý, bấm
-          <strong>Tải file config.js</strong> rồi thay file <code>js/config.js</code> trong repo GitHub
-          để mọi người đều thấy bản mới.
+          Bấm <strong>Lưu xem thử</strong> để xem tạm trên trình duyệt này. Khi ưng ý, bấm
+          <strong>Tải file config.js</strong> rồi thay thế file <code>js/config.js</code> trong repo GitHub.
         </p>
 
         <p class="save-status" id="writerStatus" aria-live="polite"></p>
 
         <div class="edit-action-stack">
-          <button type="button" class="btn btn-primary btn-block" id="saveWriterBtn">Lưu xem thử trên trình duyệt</button>
+          <button type="button" class="btn btn-primary btn-block" id="saveWriterBtn">Lưu xem thử</button>
           <button type="button" class="btn btn-soft btn-block" id="downloadConfigBtn">Tải file config.js</button>
           <button type="button" class="btn btn-soft btn-block" id="copyConfigBtn">Sao chép mã config.js</button>
-          <button type="button" class="btn btn-link-danger btn-block" id="resetWriterBtn">Khôi phục mặc định từ config.js</button>
+          <button type="button" class="btn btn-link-danger btn-block" id="resetWriterBtn">Khôi phục mặc định</button>
         </div>
       </section>
     </aside>

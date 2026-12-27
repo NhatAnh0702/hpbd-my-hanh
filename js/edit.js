@@ -1,30 +1,28 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "hpbd_my_hanh_writer_config_v2";
-  const VALID_FONTS = ["be-vietnam", "lora", "quicksand", "patrick-hand", "mali"];
-  const VALID_COLORS = ["coral", "amber", "mint", "sky"];
+  const STORAGE_KEY = "hpbd_my_hanh_story_config_v3";
+  const VALID_ACCENTS = ["rose", "honey", "sage", "sky"];
+  const VALID_SEALS = ["heart", "star", "flower", "sparkle", "moon"];
 
   const defaultConfig = deepClone(window.BIRTHDAY_CONFIG || {});
   let state = loadConfig();
   let draftCards = deepClone(state.cards || []);
 
-  // Form elements
   const wRecipientName = document.getElementById("wRecipientName");
   const wCandleCount = document.getElementById("wCandleCount");
   const wSiteTitle = document.getElementById("wSiteTitle");
   const wSubtitle = document.getElementById("wSubtitle");
-  const wCakeTitle = document.getElementById("wCakeTitle");
-  const wCakeGuide = document.getElementById("wCakeGuide");
+  const wCakeHint = document.getElementById("wCakeHint");
   const wAfterBlowTitle = document.getElementById("wAfterBlowTitle");
   const wAfterBlowMessage = document.getElementById("wAfterBlowMessage");
-  const wOpenGuideText = document.getElementById("wOpenGuideText");
+  const wCardsHint = document.getElementById("wCardsHint");
   const wFooterText = document.getElementById("wFooterText");
-  const wCardFont = document.getElementById("wCardFont");
 
+  const previewCover = document.getElementById("previewCover");
   const previewTitle = document.getElementById("previewTitle");
   const previewBody = document.getElementById("previewBody");
-  const previewSignature = document.getElementById("previewSignature");
+  const previewSig = document.getElementById("previewSig");
 
   const writerCardsList = document.getElementById("writerCardsList");
   const addCardBtn = document.getElementById("addCardBtn");
@@ -60,24 +58,18 @@
     }
   }
 
-  function safeFont(font) {
-    return VALID_FONTS.includes(font) ? font : "patrick-hand";
-  }
-
-  function safeColor(color) {
-    return VALID_COLORS.includes(color) ? color : "coral";
-  }
-
   function clampCandles(n) {
-    const num = Number.parseInt(n, 10);
-    if (Number.isNaN(num)) return 5;
-    return Math.max(1, Math.min(8, num));
+    const val = Number.parseInt(n, 10);
+    if (Number.isNaN(val)) return 5;
+    return Math.max(1, Math.min(8, val));
   }
 
-  function applyFont(font) {
-    const normalized = safeFont(font);
-    document.documentElement.setAttribute("data-card-font", normalized);
-    wCardFont.value = normalized;
+  function safeAccent(a) {
+    return VALID_ACCENTS.includes(a) ? a : "rose";
+  }
+
+  function safeSeal(s) {
+    return VALID_SEALS.includes(s) ? s : "heart";
   }
 
   function fillForm() {
@@ -85,14 +77,11 @@
     wCandleCount.value = clampCandles(state.candleCount);
     wSiteTitle.value = state.siteTitle || "";
     wSubtitle.value = state.subtitle || "";
-    wCakeTitle.value = state.cakeTitle || "";
-    wCakeGuide.value = state.cakeGuide || "";
+    wCakeHint.value = state.cakeHint || "";
     wAfterBlowTitle.value = state.afterBlowTitle || "";
     wAfterBlowMessage.value = state.afterBlowMessage || "";
-    wOpenGuideText.value = state.openGuideText || "";
+    wCardsHint.value = state.cardsHint || "";
     wFooterText.value = state.footerText || "";
-    applyFont(state.cardFont);
-
     draftCards = deepClone(state.cards || []);
     renderCardsEditor();
     updatePreview();
@@ -101,28 +90,62 @@
   function syncDraftFromDom() {
     const items = writerCardsList.querySelectorAll(".writer-card-item");
     draftCards = Array.from(items).map((el, i) => {
-      const existing = draftCards[i] || {};
+      const prev = draftCards[i] || {};
       return {
-        id: existing.id || `thiep-${Date.now()}-${i}`,
-        label: el.querySelector("[data-field='label']").value.trim() || `Thiệp ${i + 1}`,
-        colorAccent: safeColor(el.querySelector("[data-field='colorAccent']").value),
+        id: prev.id || `card-${Date.now()}-${i}`,
+        coverText: el.querySelector("[data-field='coverText']").value.trim() || "Dành riêng cho bạn",
         title: el.querySelector("[data-field='title']").value.trim() || "Lời chúc sinh nhật",
-        preview: el.querySelector("[data-field='preview']").value.trim(),
-        message: el.querySelector("[data-field='message']").value,
-        signature: el.querySelector("[data-field='signature']").value.trim()
+        body: el.querySelector("[data-field='body']").value,
+        signature: el.querySelector("[data-field='signature']").value.trim(),
+        accentColor: safeAccent(el.querySelector("[data-field='accentColor']").value),
+        sealIcon: safeSeal(el.querySelector("[data-field='sealIcon']").value)
       };
     });
   }
 
   function updatePreview() {
     const first = draftCards[0] || {
+      coverText: "Gửi một ngày thật êm",
       title: "Mở đầu ngày mới thật vui",
-      message: "Chúc mừng sinh nhật bạn! Mong tuổi mới luôn tràn ngập tiếng cười và bình an.",
-      signature: "— Người viết"
+      body: "Chúc mừng sinh nhật Mỹ Hạnh!",
+      signature: "Thân gửi bạn"
     };
-    previewTitle.textContent = first.title || "Lời chúc sinh nhật";
-    previewBody.textContent = first.message || "";
-    previewSignature.textContent = first.signature || "";
+    previewCover.textContent = first.coverText || "";
+    previewTitle.textContent = first.title || "";
+    previewBody.textContent = first.body || "";
+    previewSig.textContent = first.signature || "";
+  }
+
+  function createField(labelText, tag, fieldName, value) {
+    const field = document.createElement("div");
+    field.className = "field";
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const input = document.createElement(tag);
+    input.dataset.field = fieldName;
+    if (tag === "input") input.type = "text";
+    if (tag === "textarea") input.rows = 4;
+    input.value = value;
+    field.append(label, input);
+    return field;
+  }
+
+  function createSelectField(labelText, fieldName, options, current) {
+    const field = document.createElement("div");
+    field.className = "field";
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const select = document.createElement("select");
+    select.dataset.field = fieldName;
+    options.forEach(([val, text]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = text;
+      if (current === val) opt.selected = true;
+      select.appendChild(opt);
+    });
+    field.append(label, select);
+    return field;
   }
 
   function renderCardsEditor() {
@@ -134,14 +157,13 @@
 
       const head = document.createElement("div");
       head.className = "writer-card-item-head";
-
-      const title = document.createElement("span");
-      title.textContent = `Thiệp #${index + 1}`;
+      const label = document.createElement("span");
+      label.textContent = card.coverText || `Phong bì #${index + 1}`;
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "note-delete";
-      removeBtn.textContent = "Xóa thiệp";
+      removeBtn.textContent = "Xóa";
       removeBtn.disabled = draftCards.length <= 1;
       removeBtn.addEventListener("click", () => {
         syncDraftFromDom();
@@ -150,48 +172,48 @@
         updatePreview();
       });
 
-      head.append(title, removeBtn);
+      head.append(label, removeBtn);
+
+      const fCover = createField("Dòng viết tay ngoài bì thư", "input", "coverText", card.coverText || "");
 
       const row = document.createElement("div");
-      row.className = "writer-card-row field";
+      row.className = "writer-card-row";
+      row.append(
+        createSelectField(
+          "Sắc giấy phong bì",
+          "accentColor",
+          [
+            ["rose", "Hồng phấn (rose)"],
+            ["honey", "Vàng mật (honey)"],
+            ["sage", "Xanh xô thơm (sage)"],
+            ["sky", "Xanh sương (sky)"]
+          ],
+          safeAccent(card.accentColor)
+        ),
+        createSelectField(
+          "Con dấu sáp",
+          "sealIcon",
+          [
+            ["heart", "Trái tim"],
+            ["star", "Ngôi sao"],
+            ["flower", "Bông hoa"],
+            ["sparkle", "Tia sáng"],
+            ["moon", "Mặt trăng"]
+          ],
+          safeSeal(card.sealIcon)
+        )
+      );
 
-      const labelWrap = document.createElement("div");
-      const labelL = document.createElement("label");
-      labelL.textContent = "Nhãn ngắn";
-      const labelI = document.createElement("input");
-      labelI.type = "text";
-      labelI.dataset.field = "label";
-      labelI.value = card.label || `Thiệp ${index + 1}`;
-      labelWrap.append(labelL, labelI);
+      const fTitle = createField("Tiêu đề trong thư", "input", "title", card.title || "");
+      const fBody = createField("Nội dung lời chúc", "textarea", "body", card.body || "");
+      const fSig = createField("Chữ ký cuối thư", "input", "signature", card.signature || "");
 
-      const colorWrap = document.createElement("div");
-      const colorL = document.createElement("label");
-      colorL.textContent = "Màu phong bì";
-      const colorS = document.createElement("select");
-      colorS.dataset.field = "colorAccent";
-      [
-        ["coral", "San hô"],
-        ["amber", "Vàng bơ"],
-        ["mint", "Xanh ngọc"],
-        ["sky", "Xanh trời"]
-      ].forEach(([val, text]) => {
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = text;
-        if (safeColor(card.colorAccent) === val) opt.selected = true;
-        colorS.appendChild(opt);
+      fCover.querySelector("input").addEventListener("input", (e) => {
+        label.textContent = e.target.value.trim() || `Phong bì #${index + 1}`;
       });
-      colorWrap.append(colorL, colorS);
-
-      row.append(labelWrap, colorWrap);
-
-      const fTitle = createField("Tiêu đề thiệp", "input", "title", card.title || "");
-      const fPreview = createField("Dòng gợi ý bên ngoài phong bì", "input", "preview", card.preview || "");
-      const fMessage = createField("Nội dung lời chúc bên trong", "textarea", "message", card.message || "");
-      const fSig = createField("Chữ ký cuối thiệp", "input", "signature", card.signature || "");
 
       if (index === 0) {
-        [fTitle, fMessage, fSig].forEach((node) => {
+        [fCover, fTitle, fBody, fSig].forEach((node) => {
           node.querySelector("input, textarea").addEventListener("input", () => {
             syncDraftFromDom();
             updatePreview();
@@ -199,26 +221,9 @@
         });
       }
 
-      wrap.append(head, row, fTitle, fPreview, fMessage, fSig);
+      wrap.append(head, fCover, row, fTitle, fBody, fSig);
       writerCardsList.appendChild(wrap);
     });
-  }
-
-  function createField(labelText, tag, fieldName, value) {
-    const field = document.createElement("div");
-    field.className = "field";
-
-    const label = document.createElement("label");
-    label.textContent = labelText;
-
-    const input = document.createElement(tag);
-    input.dataset.field = fieldName;
-    if (tag === "input") input.type = "text";
-    if (tag === "textarea") input.rows = 4;
-    input.value = value;
-
-    field.append(label, input);
-    return field;
   }
 
   function collectConfig() {
@@ -226,23 +231,21 @@
     return Object.assign(deepClone(state), {
       recipientName: wRecipientName.value.trim(),
       candleCount: clampCandles(wCandleCount.value),
-      siteTitle: wSiteTitle.value.trim() || "Chúc Mừng Sinh Nhật!",
+      siteTitle: wSiteTitle.value.trim() || "Chúc mừng sinh nhật,",
       subtitle: wSubtitle.value.trim(),
-      cakeTitle: wCakeTitle.value.trim(),
-      cakeGuide: wCakeGuide.value.trim(),
+      cakeHint: wCakeHint.value.trim(),
       afterBlowTitle: wAfterBlowTitle.value.trim(),
       afterBlowMessage: wAfterBlowMessage.value.trim(),
-      openGuideText: wOpenGuideText.value.trim(),
+      cardsHint: wCardsHint.value.trim(),
       footerText: wFooterText.value.trim(),
-      cardFont: safeFont(wCardFont.value),
       cards: draftCards
     });
   }
 
-  function buildConfigFileText(cfg) {
+  function buildConfigText(cfg) {
     return [
       "/**",
-      " * File cấu hình trang web chúc mừng sinh nhật",
+      " * File cấu hình trang web chúc mừng sinh nhật Mỹ Hạnh",
       " * Được xuất từ trang chỉnh sửa riêng (edit.html).",
       " */",
       `window.BIRTHDAY_CONFIG = ${JSON.stringify(cfg, null, 2)};`,
@@ -257,21 +260,17 @@
     writerStatus.textContent = "Đã lưu xem thử! Bấm 'Xem trang chính' để kiểm tra.";
   }
 
-  wCardFont.addEventListener("change", () => {
-    applyFont(wCardFont.value);
-  });
-
   addCardBtn.addEventListener("click", () => {
     syncDraftFromDom();
-    const nextNum = draftCards.length + 1;
+    const idx = draftCards.length;
     draftCards.push({
-      id: `thiep-${Date.now()}`,
-      label: `Thiệp ${nextNum}`,
-      title: `Lời chúc số ${nextNum}`,
-      preview: "Bấm vào để mở và đọc lời chúc.",
-      colorAccent: VALID_COLORS[(nextNum - 1) % VALID_COLORS.length],
-      message: "Viết lời chúc của bạn tại đây...",
-      signature: "— Người viết"
+      id: `card-${Date.now()}`,
+      coverText: "Một lời nhắn nữa",
+      title: "Chúc thêm nhiều điều vui",
+      body: "Viết lời chúc của bạn tại đây...",
+      signature: "Thân gửi bạn",
+      accentColor: VALID_ACCENTS[idx % VALID_ACCENTS.length],
+      sealIcon: VALID_SEALS[idx % VALID_SEALS.length]
     });
     renderCardsEditor();
     writerCardsList.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -283,7 +282,7 @@
   downloadConfigBtn.addEventListener("click", () => {
     state = collectConfig();
     saveLocal(state);
-    const blob = new Blob([buildConfigFileText(state)], { type: "application/javascript;charset=utf-8" });
+    const blob = new Blob([buildConfigText(state)], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -292,17 +291,16 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    writerStatus.textContent = "Đã tải file config.js! Chép đè vào js/config.js trên GitHub để cập nhật cho mọi người.";
+    writerStatus.textContent = "Đã tải file config.js! Chép đè vào js/config.js trên GitHub để cập nhật.";
   });
 
   copyConfigBtn.addEventListener("click", async () => {
     state = collectConfig();
-    const text = buildConfigFileText(state);
     try {
-      await navigator.clipboard.writeText(text);
-      writerStatus.textContent = "Đã sao chép toàn bộ nội dung config.js!";
+      await navigator.clipboard.writeText(buildConfigText(state));
+      writerStatus.textContent = "Đã sao chép mã config.js!";
     } catch {
-      writerStatus.textContent = "Trình duyệt chặn sao chép tự động — hãy bấm 'Tải file config.js'.";
+      writerStatus.textContent = "Trình duyệt chặn sao chép — hãy bấm 'Tải file config.js'.";
     }
   });
 

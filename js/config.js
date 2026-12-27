@@ -1,83 +1,78 @@
 /**
  * ============================================================
- *  CẤU HÌNH TRANG WEB CHÚC MỪNG SINH NHẬT (DỄ CHỈNH SỬA)
+ *  CẤU HÌNH TRANG WEB CHÚC MỪNG SINH NHẬT MỸ HẠNH
  * ============================================================
- *  Cách 1 (dễ nhất): Mở trang chỉnh sửa riêng tại đường dẫn:
- *      edit.html   (ví dụ: https://nhatanh0702.github.io/hpbd-my-hanh/edit.html)
- *  Chỉnh sửa xong -> bấm "Tải config.js" -> thay file js/config.js này.
+ *  Mọi lời chúc và thông tin đều tập trung ở file này để dễ sửa.
+ *  Bạn chỉ cần đổi nội dung nằm trong dấu ngoặc kép "..."
+ *  (hoặc mở đường dẫn edit.html để chỉnh trực quan rồi tải file).
  *
- *  Cách 2: Sửa trực tiếp các dòng chữ trong dấu ngoặc kép "..." bên dưới.
+ *  - accentColor hỗ trợ: "rose", "honey", "sage", "sky"
+ *  - sealIcon hỗ trợ:    "heart", "star", "flower", "sparkle", "moon"
+ *  - candleCount:        số ngọn nến từ 1 đến tối đa 8
  */
 
 window.BIRTHDAY_CONFIG = {
-  // Tiêu đề và tên người nhận ở đầu trang
-  siteTitle: "Chúc Mừng Sinh Nhật!",
+  // Tiêu đề chính (tên người nhận sẽ tự nổi bật trong thẻ <span>)
+  siteTitle: "Chúc mừng sinh nhật,",
   recipientName: "Mỹ Hạnh",
-  subtitle: "Chúc bạn một ngày thật rực rỡ, nhiều tiếng cười và những điều dịu dàng nhất.",
+  subtitle: "Dành một chút lặng yên cho riêng bạn trước khi mở những điều nhỏ bé hôm nay.",
 
-  // Khu vực bánh kem tương tác
-  cakeTitle: "Thổi nến & Ước một điều thật đẹp",
-  cakeGuide: "Bấm vào từng ngọn nến để thổi tắt, hoặc nhấn nút bên dưới để thổi tất cả cùng lúc nhé!",
+  // Nghi thức thổi nến (Hồi 1: tối đa 8 ngọn)
   candleCount: 5,
-  afterBlowTitle: "Chúc điều ước của bạn sớm thành hiện thực!",
-  afterBlowMessage: "Bây giờ hãy mở từng chiếc thiệp bên dưới để đọc những lời chúc dành riêng cho bạn nhé.",
+  cakeHint: "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến",
+  blowAllLabel: "Thổi một hơi tắt hết",
+  afterBlowTitle: "Ước một điều thật dịu dàng nhé.",
+  afterBlowMessage: "Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.",
+  relightLabel: "Thắp lại nến",
+  backToCakeLabel: "← Xem bánh kem",
 
-  // Chỉ dẫn cách mở thiệp
-  openGuideTitle: "Hướng dẫn mở thiệp",
-  openGuideText: "Bấm vào từng phong bì bên dưới để mở và đọc lời chúc. Đọc xong bạn có thể bấm nút chuyển thiệp hoặc đóng để chọn phong bì khác.",
+  // Gợi ý nhẹ duy nhất ở bàn thiệp (Hồi 2)
+  cardsHint: "Chạm nhẹ để bóc từng phong bì thư",
 
-  // Phông chữ mặc định cho nội dung bên trong thiệp (5 lựa chọn chuẩn tiếng Việt):
-  //   "be-vietnam"   -> Hiện đại, rõ nét, dễ đọc
-  //   "lora"         -> Trang nhã, kiểu thư giấy cổ điển
-  //   "quicksand"    -> Tròn trịa, nhẹ nhàng, thân thiện
-  //   "patrick-hand" -> Viết tay tự nhiên, rất rõ dấu tiếng Việt
-  //   "mali"         -> Viết tay dễ thương, vui tươi
-  cardFont: "patrick-hand",
-
-  // Danh sách các thiệp lời chúc (colorAccent: "coral", "amber", "mint", "sky")
+  // Danh sách các phong bì lời chúc
+  // (Mặt ngoài chỉ hiển thị coverText ngắn — không ghi số thứ tự)
   cards: [
     {
-      id: "thiep-1",
-      label: "Thiệp 1",
+      id: "buoi-sang-vui",
+      coverText: "Gửi một ngày thật êm",
       title: "Mở đầu ngày mới thật vui",
-      preview: "Một lời chúc nhẹ nhàng cho ngày đặc biệt nhất năm.",
-      colorAccent: "coral",
-      message:
-        "Chúc mừng sinh nhật Mỹ Hạnh!\n\nMong rằng hôm nay của bạn bắt đầu bằng một nụ cười thật tươi, có những cuộc trò chuyện vui vẻ và thật nhiều khoảnh khắc khiến bạn thấy hạnh phúc.\n\n[Bạn có thể sửa đoạn lời chúc này tại trang edit.html]",
-      signature: "— Người viết"
+      body:
+        "Chúc mừng sinh nhật Mỹ Hạnh!\n\nMong rằng hôm nay của bạn bắt đầu bằng một nụ cười thật tươi, có những cuộc trò chuyện ấm áp và thật nhiều khoảnh khắc khiến bạn thấy hạnh phúc.\n\n[Bạn có thể chỉnh sửa lời chúc này tại edit.html hoặc trong js/config.js.]",
+      signature: "Thân gửi bạn",
+      accentColor: "rose",
+      sealIcon: "heart"
     },
     {
-      id: "thiep-2",
-      label: "Thiệp 2",
-      title: "Những điều tuyệt vời ở tuổi mới",
-      preview: "Gửi bạn thật nhiều sức khỏe và năng lượng tích cực.",
-      colorAccent: "amber",
-      message:
-        "Chúc bạn bước sang tuổi mới luôn khỏe mạnh, bình an và giữ mãi sự nhiệt huyết như hiện tại.\n\nHy vọng mọi dự định bạn đang ấp ủ đều diễn ra suôn sẻ, và mỗi ngày trôi qua đều có thêm một lý do nhỏ để mỉm cười.\n\n[Bạn có thể thay bằng kỷ niệm hoặc lời chúc riêng tại edit.html]",
-      signature: "— Người viết"
+      id: "tuoi-moi-binh-an",
+      coverText: "Cho tuổi mới rực rỡ",
+      title: "Những điều dịu dàng phía trước",
+      body:
+        "Chúc bạn bước sang tuổi mới luôn khỏe mạnh, bình an và giữ mãi sự nhiệt huyết như hiện tại.\n\nHy vọng mọi dự định bạn đang ấp ủ đều đi đúng nhịp bạn mong, và mỗi ngày trôi qua đều có thêm một lý do nhỏ để mỉm cười.\n\n[Thay bằng kỷ niệm hoặc lời chúc riêng của bạn nhé.]",
+      signature: "Gửi thật nhiều may mắn",
+      accentColor: "honey",
+      sealIcon: "star"
     },
     {
-      id: "thiep-3",
-      label: "Thiệp 3",
-      title: "Cảm ơn vì đã ở đây",
-      preview: "Một chút nhắn gửi chân thành dành cho bạn.",
-      colorAccent: "mint",
-      message:
-        "Cảm ơn bạn vì luôn là một người bạn dễ mến và đáng quý.\n\nDù bận rộn đến đâu, mong bạn vẫn luôn dành chút thời gian chăm sóc bản thân và tận hưởng những niềm vui giản dị xung quanh mình.\n\n[Chỉnh sửa nội dung thiệp này thật dễ dàng tại edit.html]",
-      signature: "— Người viết"
+      id: "cam-on-vi-da-o-day",
+      coverText: "Chút nhắn gửi riêng",
+      title: "Cảm ơn vì đã luôn dễ mến",
+      body:
+        "Cảm ơn bạn vì luôn là một người bạn chân thành và đáng quý.\n\nDù bận rộn đến đâu, mong bạn vẫn luôn dành chút thời gian chăm sóc bản thân và tận hưởng những niềm vui giản dị xung quanh mình.\n\n[Bạn có thể viết thêm lời nhắn thân mật tại đây.]",
+      signature: "Luôn quý mến bạn",
+      accentColor: "sage",
+      sealIcon: "flower"
     },
     {
-      id: "thiep-4",
-      label: "Thiệp 4",
+      id: "loi-hen-gan-nhat",
+      coverText: "Hẹn một ngày gặp lại",
       title: "Lời hẹn cho những ngày sắp tới",
-      preview: "Để dành cho lần gặp nhau gần nhất.",
-      colorAccent: "sky",
-      message:
-        "Sinh nhật vui vẻ nhé!\n\nChúc tuổi mới mang đến cho bạn nhiều chuyến đi thú vị, nhiều trải nghiệm đáng nhớ và những người luôn yêu thương, ủng hộ bạn.\n\nHẹn sớm gặp nhau để chúc mừng trực tiếp nha!",
-      signature: "— Người viết"
+      body:
+        "Sinh nhật thật vui nhé!\n\nChúc tuổi mới mang đến cho bạn nhiều chuyến đi thú vị, nhiều trải nghiệm đáng nhớ và những người luôn yêu thương, ủng hộ bạn.\n\nHẹn sớm gặp nhau để chúc mừng trực tiếp nha!",
+      signature: "Hẹn sớm gặp bạn",
+      accentColor: "sky",
+      sealIcon: "sparkle"
     }
   ],
 
-  // Dòng chữ nhỏ ở cuối trang
-  footerText: "Gửi tặng Mỹ Hạnh với thật nhiều niềm vui."
+  footerText: "Gửi tặng Mỹ Hạnh."
 };

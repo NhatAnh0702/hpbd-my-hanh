@@ -3,162 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chúc Mừng Sinh Nhật Mỹ Hạnh!</title>
+  <title>Chúc mừng sinh nhật Mỹ Hạnh</title>
+  <meta
+    name="description"
+    content="Một góc nhỏ ấm áp để thổi nến và mở những phong bì lời chúc gửi tặng Mỹ Hạnh."
+  />
 
-  <!-- Phông chữ Google hỗ trợ đầy đủ tiếng Việt -->
+  <!-- Open Graph chia sẻ link qua Messenger / Zalo -->
+  <meta property="og:title" content="Chúc mừng sinh nhật Mỹ Hạnh" />
+  <meta
+    property="og:description"
+    content="Thổi nến ước nguyện và mở những phong bì lời chúc gửi riêng cho bạn."
+  />
+  <meta property="og:type" content="website" />
+  <!-- Vị trí chờ cho ảnh xem trước (thêm ảnh 1200x630 rồi điền đường dẫn tuyệt đối) -->
+  <!-- <meta property="og:image" content="https://nhatanh0702.github.io/hpbd-my-hanh/assets/og-preview.jpg" /> -->
+
+  <!-- Inline SVG favicon hình bánh kem & ngọn nến -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23261c24'/%3E%3Cpath d='M32 10c4 5 5 8 5 11a5 5 0 0 1-10 0c0-3 1-6 5-11Z' fill='%23ffca5a'/%3E%3Crect x='29' y='21' width='6' height='11' rx='2' fill='%23f6e7e4'/%3E%3Crect x='14' y='32' width='36' height='20' rx='6' fill='%23f2b8b5'/%3E%3Cpath d='M14 36c4 5 8 5 12 0s8 5 12 0 8 5 12 0v-2a6 6 0 0 0-6-6H20a6 6 0 0 0-6 6v2Z' fill='%23fff6ec'/%3E%3Crect x='10' y='50' width='44' height='5' rx='2.5' fill='%23e8dfd3'/%3E%3C/svg%3E"
+  />
+
+  <!-- Chỉ dùng đúng 3 bộ Google Fonts hỗ trợ tiếng Việt mượt -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mali:wght@400;500;600&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Mali:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <!-- Nền họa tiết nhẹ mang sắc thái tươi vui -->
-  <div class="bg-decor" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-    <span class="spark sp-1"></span>
-    <span class="spark sp-2"></span>
-    <span class="spark sp-3"></span>
-    <span class="spark sp-4"></span>
-    <span class="spark sp-5"></span>
-    <span class="spark sp-6"></span>
-  </div>
+<body data-act="candles">
+  <!-- Hai lớp nền crossfade 60fps: ánh nến ấm -> buổi tiệc sáng kem -->
+  <div class="backdrop-layer backdrop-candlelight" aria-hidden="true"></div>
+  <div class="backdrop-layer backdrop-daylight" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
 
-  <!-- Phần đầu trang gọn đẹp -->
-  <header class="hero">
-    <div class="container hero-inner">
-      <div class="hero-pill">Chúc mừng ngày đặc biệt</div>
-      <h1 class="hero-title" id="heroTitle">Chúc Mừng Sinh Nhật!</h1>
-      <p class="hero-name" id="heroName">Mỹ Hạnh</p>
-      <p class="hero-subtitle" id="heroSubtitle"></p>
-    </div>
-  </header>
+  <main class="story-shell">
+    <!-- Đầu trang chung: gộp tên Mỹ Hạnh trong cùng thẻ h1 -->
+    <header class="story-header">
+      <h1 class="story-title" id="storyTitle">
+        <span id="siteTitlePrefix">Chúc mừng sinh nhật,</span>
+        <span class="story-name" id="recipientName">Mỹ Hạnh</span>
+      </h1>
+      <p class="story-subtitle" id="storySubtitle">
+        Dành một chút lặng yên cho riêng bạn trước khi mở những điều nhỏ bé hôm nay.
+      </p>
+    </header>
 
-  <main class="container main-stack">
-    <!-- 1. BÁNH KEM TƯƠNG TÁC -->
-    <section class="panel cake-panel" id="cake" aria-labelledby="cakeTitle">
-      <div class="cake-grid">
-        <div class="cake-copy">
-          <span class="section-tag tag-coral">Phần 1 · Thổi nến</span>
-          <h2 id="cakeTitle" class="section-title">Thổi nến &amp; Ước một điều thật đẹp</h2>
-          <p id="cakeGuide" class="section-text"></p>
+    <!-- Sân khấu 2 hồi: bánh kem (Hồi 1) -> chuyển sang trái / khuất đi khi bàn thiệp (Hồi 2) xuất hiện -->
+    <div class="stage-grid">
+      <!-- HỒI 1: Không gian thổi nến -->
+      <section class="act-cake" id="cakeAct" aria-label="Bánh kem sinh nhật và nến ước nguyện">
+        <div class="cake-aura" aria-hidden="true"></div>
 
-          <div class="cake-status-row">
-            <span class="status-chip" id="candleStatus">Đang sáng: 5 / 5 ngọn nến</span>
-          </div>
+        <!-- SVG bánh kem sắc nét (lớp đĩa, 2 tầng bánh, kem chảy, cốm, nến động) -->
+        <div class="cake-svg-wrap" id="cakeWrap">
+          <svg
+            id="birthdayCakeSvg"
+            class="cake-svg"
+            viewBox="0 0 360 320"
+            role="img"
+            aria-label="Chiếc bánh kem sinh nhật với các ngọn nến"
+          >
+            <defs>
+              <radialGradient id="candleGlowGrad" cx="50%" cy="48%" r="48%">
+                <stop offset="0%" stop-color="#ffd580" stop-opacity="0.55" />
+                <stop offset="55%" stop-color="#f7b267" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#f7b267" stop-opacity="0" />
+              </radialGradient>
 
-          <div class="cake-actions">
-            <button type="button" class="btn btn-primary" id="blowAllBtn">
-              Thổi tắt tất cả nến
-            </button>
-            <button type="button" class="btn btn-ghost" id="relightBtn">
-              Thắp lại nến
-            </button>
-          </div>
+              <linearGradient id="tierTopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f8d2cf" />
+                <stop offset="100%" stop-color="#ebb4b0" />
+              </linearGradient>
 
-          <!-- Thông điệp chúc mừng hiện ra khi tắt hết nến -->
-          <div class="wish-banner" id="wishBanner" role="status" aria-live="polite" hidden>
-            <strong id="afterBlowTitle"></strong>
-            <p id="afterBlowMessage"></p>
-          </div>
-        </div>
+              <linearGradient id="tierBottomGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f6e0b8" />
+                <stop offset="100%" stop-color="#e8c78d" />
+              </linearGradient>
 
-        <!-- Chiếc bánh kem sinh nhật vẽ bằng CSS/SVG sắc nét -->
-        <div class="cake-stage">
-          <div class="cake" id="birthdayCake" aria-label="Bánh kem sinh nhật có nến">
-            <div class="candles-row" id="candlesRow"></div>
+              <linearGradient id="icingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fffdf9" />
+                <stop offset="100%" stop-color="#f6ece0" />
+              </linearGradient>
 
-            <div class="cake-tier tier-top">
-              <div class="frosting frosting-top">
-                <span class="drip d1"></span>
-                <span class="drip d2"></span>
-                <span class="drip d3"></span>
-                <span class="drip d4"></span>
-                <span class="drip d5"></span>
-              </div>
-              <div class="sprinkles sprinkles-top" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span><span></span>
-              </div>
-            </div>
+              <linearGradient id="plateGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fffcf7" />
+                <stop offset="100%" stop-color="#ded2c4" />
+              </linearGradient>
 
-            <div class="cake-tier tier-bottom">
-              <div class="frosting frosting-bottom">
-                <span class="drip d1"></span>
-                <span class="drip d2"></span>
-                <span class="drip d3"></span>
-                <span class="drip d4"></span>
-                <span class="drip d5"></span>
-                <span class="drip d6"></span>
-              </div>
-              <div class="ribbon-stripe" aria-hidden="true"></div>
-            </div>
+              <radialGradient id="flameOuter" cx="50%" cy="68%" r="55%">
+                <stop offset="0%" stop-color="#fff6be" />
+                <stop offset="52%" stop-color="#ffba42" />
+                <stop offset="100%" stop-color="#f0713b" />
+              </radialGradient>
 
-            <div class="cake-plate" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+              <radialGradient id="flameInner" cx="50%" cy="72%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#ffe78c" stop-opacity="0.2" />
+              </radialGradient>
+            </defs>
 
-    <!-- 2. CÁC THIỆP LỜI CHÚC -->
-    <section class="panel cards-panel" id="cards" aria-labelledby="cardsHeading">
-      <div class="cards-head">
-        <div>
-          <span class="section-tag tag-sky">Phần 2 · Thiệp lời chúc</span>
-          <h2 id="cardsHeading" class="section-title">Những chiếc thiệp dành cho bạn</h2>
-        </div>
-        <span class="status-chip" id="readProgress">Đã mở 0 / 0 thiệp</span>
-      </div>
+            <!-- Quầng sáng vàng ấm quanh vùng nến -->
+            <ellipse class="svg-light-halo" cx="180" cy="108" rx="145" ry="92" fill="url(#candleGlowGrad)" />
 
-      <!-- Chỉ dẫn mở thiệp rõ ràng -->
-      <div class="guide-box" role="note">
-        <div class="guide-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            <!-- Bóng đổ mềm dưới đĩa -->
+            <ellipse cx="180" cy="285" rx="134" ry="15" fill="rgba(26, 16, 16, 0.22)" />
+
+            <!-- Đĩa bánh kem -->
+            <ellipse cx="180" cy="274" rx="138" ry="18" fill="url(#plateGrad)" />
+            <ellipse cx="180" cy="268" rx="126" ry="12" fill="#fffaf3" opacity="0.82" />
+
+            <!-- Tầng bánh dưới -->
+            <g>
+              <path
+                d="M72 204 C72 196, 80 192, 92 192 L268 192 C280 192, 288 196, 288 204 L288 258 C288 269, 250 274, 180 274 C110 274, 72 269, 72 258 Z"
+                fill="url(#tierBottomGrad)"
+              />
+              <!-- Dải kem nhẹ giữa tầng dưới -->
+              <path
+                d="M72 238 C115 247, 245 247, 288 238 L288 247 C245 256, 115 256, 72 247 Z"
+                fill="#fff9f0"
+                opacity="0.52"
+              />
+              <!-- Kem chảy tầng dưới -->
+              <path
+                d="M72 204 C72 195, 84 190, 102 190 L258 190 C276 190, 288 195, 288 204 L288 216 C280 223, 272 223, 266 213 C261 232, 245 232, 241 214 C232 226, 217 226, 211 212 C204 236, 184 236, 179 213 C170 225, 155 225, 148 212 C141 231, 123 231, 118 213 C109 224, 96 224, 91 214 C84 224, 76 221, 72 215 Z"
+                fill="url(#icingGrad)"
+              />
+            </g>
+
+            <!-- Tầng bánh trên -->
+            <g>
+              <path
+                d="M104 142 C104 134, 112 130, 122 130 L238 130 C248 130, 256 134, 256 142 L256 192 C256 202, 224 207, 180 207 C136 207, 104 202, 104 192 Z"
+                fill="url(#tierTopGrad)"
+              />
+              <!-- Bóng sáng mềm bên trái tầng trên -->
+              <path
+                d="M112 146 L124 146 L124 194 C118 193, 114 191, 112 189 Z"
+                fill="#ffffff"
+                opacity="0.18"
+              />
+              <!-- Mặt trên bánh cong elip -->
+              <ellipse cx="180" cy="134" rx="76" ry="15" fill="#fffaf3" />
+              <!-- Kem chảy tầng trên -->
+              <path
+                d="M104 135 C104 142, 108 148, 113 151 C116 164, 128 164, 131 151 C138 158, 147 157, 152 149 C156 169, 172 169, 175 150 C183 157, 195 157, 200 148 C206 167, 223 167, 227 150 C235 157, 245 156, 249 148 C254 145, 256 140, 256 135 C256 142, 222 149, 180 149 C138 149, 104 142, 104 135 Z"
+                fill="url(#icingGrad)"
+              />
+            </g>
+
+            <!-- Hạt cốm pastel điểm nhẹ trên mặt kem -->
+            <g class="cake-sprinkles" aria-hidden="true">
+              <rect x="132" y="132" width="7" height="2.8" rx="1.4" fill="#d97b78" transform="rotate(-18 135 133)" />
+              <rect x="155" y="138" width="7" height="2.8" rx="1.4" fill="#d4a34f" transform="rotate(24 158 139)" />
+              <rect x="178" y="140" width="7" height="2.8" rx="1.4" fill="#6ea895" transform="rotate(-12 181 141)" />
+              <rect x="202" y="137" width="7" height="2.8" rx="1.4" fill="#73a1c2" transform="rotate(19 205 138)" />
+              <rect x="224" y="132" width="7" height="2.8" rx="1.4" fill="#d97b78" transform="rotate(-22 227 133)" />
+              <circle cx="145" cy="130" r="1.8" fill="#c98fb1" />
+              <circle cx="192" cy="130" r="1.8" fill="#d4a34f" />
+              <circle cx="213" cy="132" r="1.6" fill="#6ea895" />
+            </g>
+
+            <!-- Nhóm nến sẽ được JS sinh ra theo đường cong từ 1–8 ngọn -->
+            <g id="svgCandlesLayer"></g>
           </svg>
         </div>
-        <div>
-          <strong class="guide-title" id="openGuideTitle">Hướng dẫn mở thiệp</strong>
-          <p class="guide-text" id="openGuideText"></p>
+
+        <!-- Gợi ý rất nhẹ & nút phụ kín đáo -->
+        <div class="cake-caption" id="cakeCaption">
+          <p class="whisper-hint" id="cakeHint">Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến</p>
+          <button type="button" class="subtle-action" id="blowAllBtn">
+            Thổi một hơi tắt hết
+          </button>
+        </div>
+
+        <!-- Thông điệp ngắn hiện ra khi nến vừa tắt -->
+        <div class="wish-reveal" id="wishReveal" role="status" aria-live="polite" hidden>
+          <p class="wish-reveal-title" id="afterBlowTitle">Ước một điều thật dịu dàng nhé.</p>
+          <p class="wish-reveal-body" id="afterBlowMessage">
+            Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.
+          </p>
+        </div>
+
+        <!-- Nút nhỏ chơi lại khi đã chuyển sang Hồi 2 (trên Desktop) -->
+        <button type="button" class="relight-link" id="relightBtn" hidden>
+          Thắp lại nến
+        </button>
+      </section>
+
+      <!-- HỒI 2: Bàn thiệp thủ công -->
+      <section class="act-cards" id="cardsAct" aria-label="Bàn thiệp lời chúc">
+        <div class="cards-topbar">
+          <p class="cards-whisper" id="cardsHint">Chạm nhẹ để bóc từng phong bì thư</p>
+          <button type="button" class="back-cake-btn" id="backToCakeBtn">
+            ← Xem bánh kem
+          </button>
+        </div>
+
+        <div class="envelopes-table" id="envelopesTable"></div>
+      </section>
+    </div>
+
+    <footer class="story-footer">
+      <p id="footerText">Gửi tặng Mỹ Hạnh.</p>
+    </footer>
+  </main>
+
+  <!-- Sân khấu mở thiệp thật (3D envelope -> wax seal lifts -> flap rotates -> letter slides out) -->
+  <div
+    class="letter-stage"
+    id="letterStage"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="letterTitle"
+    hidden
+  >
+    <div class="letter-backdrop" id="letterBackdrop"></div>
+
+    <div class="letter-theater" id="letterTheater">
+      <button type="button" class="letter-close" id="letterCloseBtn" aria-label="Đóng thiệp">&times;</button>
+
+      <!-- Phong bì 3D mở nắp ở giữa màn hình -->
+      <div class="stage-envelope" id="stageEnvelope" aria-hidden="true">
+        <div class="stage-env-back"></div>
+        <div class="stage-env-letter-slip"></div>
+        <div class="stage-env-pocket"></div>
+        <div class="stage-env-flap">
+          <span class="stage-env-seal" id="stageEnvSeal"></span>
         </div>
       </div>
 
-      <!-- Lưới phong bì -->
-      <div class="cards-grid" id="cardsGrid"></div>
-    </section>
-  </main>
+      <!-- Lá thư mở rộng đầy đủ để đọc -->
+      <article class="letter-paper" id="letterPaper">
+        <div class="letter-paper-head">
+          <p class="letter-cover-note" id="letterCoverNote"></p>
+          <h2 class="letter-title" id="letterTitle"></h2>
+        </div>
 
-  <footer class="footer">
-    <div class="container">
-      <p id="footerText" class="footer-text"></p>
-    </div>
-  </footer>
+        <div class="letter-body" id="letterBody"></div>
 
-  <!-- Hộp thoại đọc nội dung thiệp (sạch sẽ, tối giản, tôn trọng phông chữ) -->
-  <div class="modal-backdrop" id="cardModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalCardTitle">
-      <button type="button" class="modal-close" id="closeCardModal" aria-label="Đóng thiệp">&times;</button>
+        <p class="letter-signature" id="letterSignature"></p>
 
-      <div class="modal-meta">
-        <span class="modal-label" id="modalCardLabel">Thiệp 1</span>
-      </div>
-
-      <article class="letter-sheet">
-        <h3 class="letter-title" id="modalCardTitle"></h3>
-        <div class="letter-body" id="modalCardBody"></div>
-        <p class="letter-signature" id="modalCardSignature"></p>
+        <nav class="letter-nav" aria-label="Chuyển thiệp">
+          <button type="button" class="nav-pill nav-prev" id="prevCardBtn">
+            &larr; Trước
+          </button>
+          <button type="button" class="nav-pill nav-next" id="nextCardBtn">
+            Thiệp tiếp &rarr;
+          </button>
+        </nav>
       </article>
-
-      <div class="modal-nav">
-        <button type="button" class="btn btn-soft" id="prevCardBtn">&larr; Thiệp trước</button>
-        <button type="button" class="btn btn-primary" id="doneCardBtn">Đóng thiệp</button>
-        <button type="button" class="btn btn-soft" id="nextCardBtn">Thiệp tiếp &rarr;</button>
-      </div>
     </div>
   </div>
 

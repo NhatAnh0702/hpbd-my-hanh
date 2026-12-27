@@ -1,53 +1,117 @@
 (function () {
   "use strict";
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
   const STORAGE_KEYS = {
-    config: "hpbd_my_hanh_writer_config_v2",
-    opened: "hpbd_my_hanh_opened_cards_v2"
+    config: "hpbd_my_hanh_story_config_v3",
+    opened: "hpbd_my_hanh_story_opened_v3"
   };
 
-  const VALID_FONTS = ["be-vietnam", "lora", "quicksand", "patrick-hand", "mali"];
-  const VALID_COLORS = ["coral", "amber", "mint", "sky"];
+  const VALID_ACCENTS = ["rose", "honey", "sage", "sky"];
+  const ACCENT_MAP = {
+    coral: "rose",
+    amber: "honey",
+    mint: "sage",
+    sky: "sky",
+    rose: "rose",
+    honey: "honey",
+    sage: "sage"
+  };
 
-  const defaultConfig = deepClone(window.BIRTHDAY_CONFIG || {});
-  const state = loadConfig();
-  let openedIds = loadJson(STORAGE_KEYS.opened, []);
-  let activeCardIndex = -1;
-  let candleStates = [];
-  let celebrated = false;
+  const CANDLE_PALETTES = [
+    ["#f2b1ad", "#fff4f2"],
+    ["#efd08f", "#fffaf0"],
+    ["#9ecbb7", "#f2faf6"],
+    ["#9fc0d9", "#f2f8fc"],
+    ["#dfb2cb", "#fcf3f8"]
+  ];
 
-  // Elements
-  const heroTitle = document.getElementById("heroTitle");
-  const heroName = document.getElementById("heroName");
-  const heroSubtitle = document.getElementById("heroSubtitle");
-  const cakeTitle = document.getElementById("cakeTitle");
-  const cakeGuide = document.getElementById("cakeGuide");
-  const candleStatus = document.getElementById("candleStatus");
-  const candlesRow = document.getElementById("candlesRow");
+  const TILT_ANGLES = [-2.6, 2.2, -1.6, 2.8, -2.1, 1.8];
+
+  const SEAL_ICONS = {
+    heart:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.6l-1.3-1.2C5.6 14.8 2.5 12 2.5 8.5 2.5 5.8 4.6 3.7 7.3 3.7c1.6 0 3.1.8 4.1 2l.6.7.6-.7c1-1.2 2.5-2 4.1-2 2.7 0 4.8 2.1 4.8 4.8 0 3.5-3.1 6.3-8.2 10.9L12 20.6z"/></svg>',
+    star:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2l2.4 5.2 5.7.6-4.2 3.9 1.2 5.6L12 15.6 6.9 18.5l1.2-5.6-4.2-3.9 5.7-.6L12 3.2z"/></svg>',
+    flower:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.2" r="3.1"/><circle cx="16.6" cy="10.6" r="3.1"/><circle cx="14.8" cy="16.1" r="3.1"/><circle cx="9.2" cy="16.1" r="3.1"/><circle cx="7.4" cy="10.6" r="3.1"/><circle cx="12" cy="12" r="2.2" opacity=".45"/></svg>',
+    sparkle:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8c.7 4.4 2.8 6.5 7.2 7.2-4.4.7-6.5 2.8-7.2 7.2-.7-4.4-2.8-6.5-7.2-7.2 4.4-.7 6.5-2.8 7.2-7.2zm6.4 12.6c.3 1.7 1.1 2.5 2.8 2.8-1.7.3-2.5 1.1-2.8 2.8-.3-1.7-1.1-2.5-2.8-2.8 1.7-.3 2.5-1.1 2.8-2.8z"/></svg>',
+    moon:
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 3.5a8.6 8.6 0 1 0 5.1 13.7A7.2 7.2 0 0 1 15.4 3.5z"/></svg>'
+  };
+
+  const FALLBACK_CONFIG = {
+    siteTitle: "Chúc mừng sinh nhật,",
+    recipientName: "Mỹ Hạnh",
+    subtitle: "Dành một chút lặng yên cho riêng bạn trước khi mở những điều nhỏ bé hôm nay.",
+    candleCount: 5,
+    cakeHint: "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến",
+    blowAllLabel: "Thổi một hơi tắt hết",
+    afterBlowTitle: "Ước một điều thật dịu dàng nhé.",
+    afterBlowMessage: "Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.",
+    relightLabel: "Thắp lại nến",
+    backToCakeLabel: "← Xem bánh kem",
+    cardsHint: "Chạm nhẹ để bóc từng phong bì thư",
+    cards: [
+      {
+        id: "loi-chuc-mau",
+        coverText: "Gửi một ngày thật êm",
+        title: "Chúc mừng sinh nhật Mỹ Hạnh",
+        body: "Mong tuổi mới của bạn luôn nhiều sức khỏe, niềm vui và thật nhiều khoảnh khắc dịu dàng.",
+        signature: "Thân gửi bạn",
+        accentColor: "rose",
+        sealIcon: "heart"
+      }
+    ],
+    footerText: "Gửi tặng Mỹ Hạnh."
+  };
+
+  const config = loadConfig();
+  let openedSet = new Set(loadJson(STORAGE_KEYS.opened, []));
+  let candlesLit = [];
+  let isSwiping = false;
+  let actTransitionTimer = null;
+  let stageTimers = [];
+  let activeIndex = -1;
+  let lastFocusedEl = null;
+
+  // DOM refs
+  const bodyEl = document.body;
+  const siteTitlePrefix = document.getElementById("siteTitlePrefix");
+  const recipientNameEl = document.getElementById("recipientName");
+  const storySubtitle = document.getElementById("storySubtitle");
+  const svgCandlesLayer = document.getElementById("svgCandlesLayer");
+  const cakeCaption = document.getElementById("cakeCaption");
+  const cakeHint = document.getElementById("cakeHint");
   const blowAllBtn = document.getElementById("blowAllBtn");
-  const relightBtn = document.getElementById("relightBtn");
-  const wishBanner = document.getElementById("wishBanner");
+  const wishReveal = document.getElementById("wishReveal");
   const afterBlowTitle = document.getElementById("afterBlowTitle");
   const afterBlowMessage = document.getElementById("afterBlowMessage");
-  const openGuideTitle = document.getElementById("openGuideTitle");
-  const openGuideText = document.getElementById("openGuideText");
-  const readProgress = document.getElementById("readProgress");
-  const cardsGrid = document.getElementById("cardsGrid");
+  const relightBtn = document.getElementById("relightBtn");
+  const cardsHint = document.getElementById("cardsHint");
+  const backToCakeBtn = document.getElementById("backToCakeBtn");
+  const envelopesTable = document.getElementById("envelopesTable");
   const footerText = document.getElementById("footerText");
 
-  // Modal elements
-  const cardModal = document.getElementById("cardModal");
-  const closeCardModalBtn = document.getElementById("closeCardModal");
-  const doneCardBtn = document.getElementById("doneCardBtn");
+  // Letter stage refs
+  const letterStage = document.getElementById("letterStage");
+  const letterBackdrop = document.getElementById("letterBackdrop");
+  const letterCloseBtn = document.getElementById("letterCloseBtn");
+  const stageEnvelope = document.getElementById("stageEnvelope");
+  const stageEnvSeal = document.getElementById("stageEnvSeal");
+  const letterPaper = document.getElementById("letterPaper");
+  const letterCoverNote = document.getElementById("letterCoverNote");
+  const letterTitle = document.getElementById("letterTitle");
+  const letterBody = document.getElementById("letterBody");
+  const letterSignature = document.getElementById("letterSignature");
   const prevCardBtn = document.getElementById("prevCardBtn");
   const nextCardBtn = document.getElementById("nextCardBtn");
-  const modalCardLabel = document.getElementById("modalCardLabel");
-  const modalCardTitle = document.getElementById("modalCardTitle");
-  const modalCardBody = document.getElementById("modalCardBody");
-  const modalCardSignature = document.getElementById("modalCardSignature");
 
-  function deepClone(obj) {
-    return JSON.parse(JSON.stringify(obj));
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
   }
 
   function loadJson(key, fallback) {
@@ -67,248 +131,458 @@
     }
   }
 
+  function normalizeCard(raw, idx) {
+    const accent = ACCENT_MAP[raw && raw.accentColor] || ACCENT_MAP[raw && raw.colorAccent] || VALID_ACCENTS[idx % VALID_ACCENTS.length];
+    const seal = SEAL_ICONS[raw && raw.sealIcon] ? raw.sealIcon : ["heart", "star", "flower", "sparkle"][idx % 4];
+    return {
+      id: (raw && raw.id) || `card-${idx}`,
+      coverText: (raw && raw.coverText) || (raw && raw.preview) || (raw && raw.title) || "Dành riêng cho bạn",
+      title: (raw && raw.title) || "Lời chúc sinh nhật",
+      body: (raw && (raw.body || raw.message)) || "",
+      signature: (raw && raw.signature) || "",
+      accentColor: accent,
+      sealIcon: seal
+    };
+  }
+
   function loadConfig() {
+    const base = Object.assign({}, FALLBACK_CONFIG, window.BIRTHDAY_CONFIG || {});
     const saved = loadJson(STORAGE_KEYS.config, null);
-    if (saved && Array.isArray(saved.cards)) {
-      return Object.assign(deepClone(defaultConfig), saved);
+    const merged = saved && Array.isArray(saved.cards) ? Object.assign({}, base, saved) : base;
+    const rawCards = Array.isArray(merged.cards) && merged.cards.length ? merged.cards : FALLBACK_CONFIG.cards;
+    merged.cards = rawCards.map(normalizeCard);
+    merged.candleCount = clampCandleCount(merged.candleCount);
+    return merged;
+  }
+
+  function clampCandleCount(n) {
+    const val = Number.parseInt(n, 10);
+    if (Number.isNaN(val)) return 5;
+    return Math.max(1, Math.min(8, val));
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
     }
-    return deepClone(defaultConfig);
+    return el;
   }
 
-  function safeColor(color) {
-    return VALID_COLORS.includes(color) ? color : "coral";
+  function clearStageTimers() {
+    stageTimers.forEach((id) => clearTimeout(id));
+    stageTimers = [];
   }
 
-  function safeFont(font) {
-    return VALID_FONTS.includes(font) ? font : "patrick-hand";
+  function renderText() {
+    const fullTitle = `${config.siteTitle || "Chúc mừng sinh nhật,"} ${config.recipientName || ""}`.trim();
+    document.title = fullTitle;
+    siteTitlePrefix.textContent = config.siteTitle || "Chúc mừng sinh nhật,";
+    recipientNameEl.textContent = config.recipientName || "";
+    storySubtitle.textContent = config.subtitle || "";
+    cakeHint.textContent = config.cakeHint || "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến";
+    blowAllBtn.textContent = config.blowAllLabel || "Thổi một hơi tắt hết";
+    afterBlowTitle.textContent = config.afterBlowTitle || "Ước một điều thật dịu dàng nhé.";
+    afterBlowMessage.textContent = config.afterBlowMessage || "";
+    relightBtn.textContent = config.relightLabel || "Thắp lại nến";
+    backToCakeBtn.textContent = config.backToCakeLabel || "← Xem bánh kem";
+    cardsHint.textContent = config.cardsHint || "Chạm nhẹ để bóc từng phong bì thư";
+    footerText.textContent = config.footerText || "";
   }
 
-  function clampCandles(n) {
-    const num = Number.parseInt(n, 10);
-    if (Number.isNaN(num)) return 5;
-    return Math.max(1, Math.min(8, num));
+  /* ----------------------------------------------------------
+     HỒI 1: Vẽ & tương tác nến SVG (1–8 ngọn theo đường cong)
+     ---------------------------------------------------------- */
+  function buildCandles() {
+    svgCandlesLayer.innerHTML = "";
+    const total = config.candleCount;
+    candlesLit = Array.from({ length: total }, () => true);
+
+    const span = total === 1 ? 0 : Math.min(118, 22 * (total - 1));
+    const startX = 180 - span / 2;
+    const hitW = total >= 7 ? 24 : total >= 5 ? 28 : 34;
+
+    for (let i = 0; i < total; i++) {
+      const t = total === 1 ? 0.5 : i / (total - 1);
+      const x = total === 1 ? 180 : startX + span * t;
+      // Đường cong nhẹ khớp với mặt trên bánh elip
+      const centered = (t - 0.5) * 2; // -1 .. 1
+      const baseY = 136 - (1 - centered * centered) * 6;
+      const height = 38 + (i % 2 === 0 ? 5 : 0) + (total >= 6 && i % 3 === 1 ? -4 : 0);
+      const [cMain, cStripe] = CANDLE_PALETTES[i % CANDLE_PALETTES.length];
+      const stickW = total >= 7 ? 8.5 : 10;
+
+      const g = svgEl("g", {
+        class: "candle-group",
+        "data-index": i,
+        role: "button",
+        tabindex: "0",
+        "aria-label": "Thổi tắt ngọn nến"
+      });
+
+      // Vùng chạm rộng rãi cho ngón tay
+      g.appendChild(
+        svgEl("rect", {
+          class: "candle-hitbox",
+          x: x - hitW / 2,
+          y: baseY - height - 42,
+          width: hitW,
+          height: height + 50,
+          rx: 8
+        })
+      );
+
+      // Thân nến
+      g.appendChild(
+        svgEl("rect", {
+          class: "candle-body",
+          x: x - stickW / 2,
+          y: baseY - height,
+          width: stickW,
+          height,
+          rx: 3.5,
+          fill: cMain
+        })
+      );
+
+      // Sọc chéo trang trí nhẹ trên nến
+      for (let s = 0; s < 3; s++) {
+        const sy = baseY - height + 8 + s * 10;
+        if (sy + 4 < baseY) {
+          g.appendChild(
+            svgEl("line", {
+              x1: x - stickW / 2 + 1,
+              y1: sy + 3,
+              x2: x + stickW / 2 - 1,
+              y2: sy - 1,
+              stroke: cStripe,
+              "stroke-width": "2.2",
+              "stroke-linecap": "round",
+              opacity: "0.75"
+            })
+          );
+        }
+      }
+
+      // Bấc nến
+      const wickTop = baseY - height - 6;
+      g.appendChild(
+        svgEl("line", {
+          x1: x,
+          y1: baseY - height,
+          x2: x,
+          y2: wickTop,
+          stroke: "#4a372e",
+          "stroke-width": "1.9",
+          "stroke-linecap": "round"
+        })
+      );
+
+      // Làn khói trắng khi nến tắt
+      g.appendChild(
+        svgEl("path", {
+          class: "candle-smoke smoke-a",
+          d: `M${x} ${wickTop} C${x - 4} ${wickTop - 10}, ${x + 5} ${wickTop - 18}, ${x - 2} ${wickTop - 28}`
+        })
+      );
+      g.appendChild(
+        svgEl("path", {
+          class: "candle-smoke smoke-b",
+          d: `M${x} ${wickTop} C${x + 5} ${wickTop - 8}, ${x - 4} ${wickTop - 17}, ${x + 3} ${wickTop - 26}`
+        })
+      );
+
+      // Ngọn lửa lung linh
+      const flameG = svgEl("g", { class: "candle-flame-group" });
+      flameG.appendChild(
+        svgEl("path", {
+          d: `M${x} ${wickTop - 23} C${x + 7.5} ${wickTop - 13}, ${x + 7} ${wickTop - 2}, ${x} ${wickTop - 1} C${x - 7} ${wickTop - 2}, ${x - 7.5} ${wickTop - 13}, ${x} ${wickTop - 23} Z`,
+          fill: "url(#flameOuter)"
+        })
+      );
+      flameG.appendChild(
+        svgEl("ellipse", {
+          cx: x,
+          cy: wickTop - 7,
+          rx: 2.6,
+          ry: 4.5,
+          fill: "url(#flameInner)"
+        })
+      );
+      g.appendChild(flameG);
+
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          blowCandle(i);
+        }
+      });
+
+      svgCandlesLayer.appendChild(g);
+    }
   }
 
-  function renderPage() {
-    document.documentElement.setAttribute("data-card-font", safeFont(state.cardFont));
-
-    const title = state.siteTitle || "Chúc Mừng Sinh Nhật!";
-    document.title = state.recipientName ? `${title} ${state.recipientName}` : title;
-    heroTitle.textContent = title;
-    heroName.textContent = state.recipientName || "";
-    heroSubtitle.textContent = state.subtitle || "";
-
-    cakeTitle.textContent = state.cakeTitle || "Thổi nến & Ước một điều thật đẹp";
-    cakeGuide.textContent = state.cakeGuide || "Bấm vào từng ngọn nến để thổi tắt nhé!";
-    afterBlowTitle.textContent = state.afterBlowTitle || "Chúc điều ước của bạn thành hiện thực!";
-    afterBlowMessage.textContent = state.afterBlowMessage || "Hãy mở các thiệp bên dưới để đọc lời chúc nhé.";
-
-    openGuideTitle.textContent = state.openGuideTitle || "Hướng dẫn mở thiệp";
-    openGuideText.textContent = state.openGuideText || "Bấm vào từng phong bì bên dưới để mở và đọc lời chúc.";
-    footerText.textContent = state.footerText || "";
-
-    initCandles();
-    renderCards();
+  function extinguishVisual(idx) {
+    const g = svgCandlesLayer.querySelector(`.candle-group[data-index="${idx}"]`);
+    if (!g) return;
+    g.classList.remove("just-blown");
+    void g.getBoundingClientRect();
+    g.classList.add("is-out", "just-blown");
+    g.setAttribute("aria-label", "Ngọn nến đã tắt");
   }
 
-  function initCandles() {
-    const total = clampCandles(state.candleCount);
-    candleStates = Array.from({ length: total }, () => true);
-    celebrated = false;
-    wishBanner.hidden = true;
-    renderCandles();
-  }
-
-  function renderCandles() {
-    candlesRow.innerHTML = "";
-    const total = candleStates.length;
-    const litCount = candleStates.filter(Boolean).length;
-    candleStatus.textContent =
-      litCount > 0 ? `Đang sáng: ${litCount} / ${total} ngọn nến` : "Tất cả nến đã tắt!";
-    blowAllBtn.disabled = litCount === 0;
-
-    candleStates.forEach((isLit, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `candle-btn candle-c${idx % 5}${isLit ? "" : " is-out"}`;
-      btn.setAttribute("aria-label", isLit ? `Thổi tắt ngọn nến ${idx + 1}` : `Ngọn nến ${idx + 1} đã tắt`);
-      btn.setAttribute("aria-pressed", String(!isLit));
-
-      const flame = document.createElement("span");
-      flame.className = "candle-flame";
-      flame.setAttribute("aria-hidden", "true");
-
-      const smoke = document.createElement("span");
-      smoke.className = "candle-smoke";
-      smoke.setAttribute("aria-hidden", "true");
-
-      const wick = document.createElement("span");
-      wick.className = "candle-wick";
-      wick.setAttribute("aria-hidden", "true");
-
-      const stick = document.createElement("span");
-      stick.className = "candle-stick";
-      stick.setAttribute("aria-hidden", "true");
-
-      btn.append(flame, smoke, wick, stick);
-      btn.addEventListener("click", () => blowSingleCandle(idx, btn));
-      candlesRow.appendChild(btn);
-    });
-  }
-
-  function blowSingleCandle(index, buttonEl) {
-    if (!candleStates[index]) return;
-    candleStates[index] = false;
-    buttonEl.classList.add("is-out", "just-blown");
-    buttonEl.setAttribute("aria-label", `Ngọn nến ${index + 1} đã tắt`);
-    buttonEl.setAttribute("aria-pressed", "true");
-    updateCandleProgress();
+  function blowCandle(idx) {
+    if (!candlesLit[idx]) return;
+    candlesLit[idx] = false;
+    extinguishVisual(idx);
+    checkAllOut();
   }
 
   function blowAllCandles() {
-    const buttons = candlesRow.querySelectorAll(".candle-btn");
-    let anyChanged = false;
-
-    candleStates.forEach((isLit, idx) => {
-      if (isLit) {
-        anyChanged = true;
-        candleStates[idx] = false;
-        const btn = buttons[idx];
-        if (btn) {
-          btn.classList.add("is-out", "just-blown");
-          btn.setAttribute("aria-label", `Ngọn nến ${idx + 1} đã tắt`);
-          btn.setAttribute("aria-pressed", "true");
-        }
+    let changed = false;
+    candlesLit.forEach((lit, idx) => {
+      if (lit) {
+        changed = true;
+        candlesLit[idx] = false;
+        setTimeout(() => extinguishVisual(idx), prefersReducedMotion() ? 0 : idx * 55);
       }
     });
-
-    if (anyChanged) updateCandleProgress();
+    if (changed) checkAllOut();
   }
 
-  function updateCandleProgress() {
-    const total = candleStates.length;
-    const litCount = candleStates.filter(Boolean).length;
-    candleStatus.textContent =
-      litCount > 0 ? `Đang sáng: ${litCount} / ${total} ngọn nến` : "Tất cả nến đã tắt!";
-    blowAllBtn.disabled = litCount === 0;
+  function checkAllOut() {
+    if (candlesLit.some(Boolean)) return;
 
-    if (litCount === 0 && !celebrated) {
-      celebrated = true;
-      wishBanner.hidden = false;
-      if (typeof window.launchConfetti === "function") {
-        window.launchConfetti(110);
-      }
+    cakeCaption.hidden = true;
+    bodyEl.setAttribute("data-lit", "day");
+    wishReveal.hidden = false;
+
+    if (typeof window.launchConfetti === "function") {
+      window.launchConfetti(96);
     }
+
+    clearTimeout(actTransitionTimer);
+    const delay = prefersReducedMotion() ? 80 : 1250;
+    actTransitionTimer = setTimeout(() => {
+      bodyEl.setAttribute("data-act", "cards");
+      relightBtn.hidden = false;
+    }, delay);
   }
 
-  function renderCards() {
-    cardsGrid.innerHTML = "";
-    const cards = Array.isArray(state.cards) ? state.cards : [];
-    const openedSet = new Set(openedIds);
-    const openedCount = cards.filter((c) => openedSet.has(c.id)).length;
-    readProgress.textContent = `Đã mở ${openedCount} / ${cards.length} thiệp`;
+  function relightRitual() {
+    clearTimeout(actTransitionTimer);
+    bodyEl.setAttribute("data-act", "candles");
+    bodyEl.setAttribute("data-lit", "candles");
+    wishReveal.hidden = true;
+    relightBtn.hidden = true;
+    cakeCaption.hidden = false;
+    buildCandles();
+  }
 
-    cards.forEach((card, index) => {
-      const accent = safeColor(card.colorAccent);
+  // Hỗ trợ chạm từng ngọn HOẶC nhấn giữ và vuốt ngang qua ngọn lửa
+  function handleCandlePointerHit(e) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el) return;
+    const g = el.closest(".candle-group");
+    if (!g) return;
+    const idx = Number.parseInt(g.getAttribute("data-index"), 10);
+    if (!Number.isNaN(idx)) blowCandle(idx);
+  }
+
+  svgCandlesLayer.addEventListener("pointerdown", (e) => {
+    isSwiping = true;
+    handleCandlePointerHit(e);
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!isSwiping) return;
+    handleCandlePointerHit(e);
+  });
+
+  window.addEventListener("pointerup", () => {
+    isSwiping = false;
+  });
+
+  window.addEventListener("pointercancel", () => {
+    isSwiping = false;
+  });
+
+  blowAllBtn.addEventListener("click", blowAllCandles);
+  relightBtn.addEventListener("click", relightRitual);
+  backToCakeBtn.addEventListener("click", relightRitual);
+
+  /* ----------------------------------------------------------
+     HỒI 2: Bàn thiệp thủ công
+     ---------------------------------------------------------- */
+  function renderEnvelopes() {
+    envelopesTable.innerHTML = "";
+
+    config.cards.forEach((card, index) => {
       const isOpened = openedSet.has(card.id);
+      const tilt = TILT_ANGLES[index % TILT_ANGLES.length];
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = isOpened ? "envelope-card is-opened" : "envelope-card";
-      btn.setAttribute("data-accent", accent);
-      btn.setAttribute("aria-label", `Mở ${card.label || "thiệp"}: ${card.title || ""}`);
+      btn.className = isOpened ? "envelope-btn is-opened" : "envelope-btn";
+      btn.style.setProperty("--tilt", `${tilt}deg`);
+      btn.setAttribute("data-accent", card.accentColor);
+      btn.setAttribute("data-card-id", card.id);
+      btn.setAttribute("aria-label", `Mở phong bì: ${card.coverText}`);
+
+      const shell = document.createElement("div");
+      shell.className = "env-shell";
+
+      const peek = document.createElement("div");
+      peek.className = "env-inner-peek";
+
+      const pocket = document.createElement("div");
+      pocket.className = "env-pocket";
+
+      const stamp = document.createElement("span");
+      stamp.className = "env-stamp";
+      stamp.setAttribute("aria-hidden", "true");
+      stamp.innerHTML = SEAL_ICONS[card.sealIcon] || SEAL_ICONS.heart;
 
       const flap = document.createElement("div");
-      flap.className = "envelope-flap";
+      flap.className = "env-flap";
 
-      const badge = document.createElement("span");
-      badge.className = "envelope-badge";
-      badge.textContent = card.label || `Thiệp ${index + 1}`;
+      const seal = document.createElement("span");
+      seal.className = "env-wax-seal";
+      seal.setAttribute("aria-hidden", "true");
+      seal.innerHTML = SEAL_ICONS[card.sealIcon] || SEAL_ICONS.heart;
 
-      const status = document.createElement("span");
-      status.className = "envelope-status";
-      status.textContent = isOpened ? "Đã mở" : "Chưa mở";
+      const coverText = document.createElement("p");
+      coverText.className = "env-cover-text";
+      coverText.textContent = card.coverText;
 
-      flap.append(badge, status);
+      shell.append(peek, pocket, stamp, flap, seal, coverText);
+      btn.appendChild(shell);
+      btn.addEventListener("click", () => openLetterWithAnimation(index, btn));
 
-      const body = document.createElement("div");
-      body.className = "envelope-body";
-
-      const h3 = document.createElement("h3");
-      h3.className = "envelope-title";
-      h3.textContent = card.title || "Lời chúc sinh nhật";
-
-      const preview = document.createElement("p");
-      preview.className = "envelope-preview";
-      preview.textContent = card.preview || "Bấm vào đây để mở và đọc lời chúc.";
-
-      const cta = document.createElement("span");
-      cta.className = "envelope-cta";
-      cta.textContent = isOpened ? "Đọc lại thiệp →" : "Bấm để mở thiệp →";
-
-      body.append(h3, preview, cta);
-      btn.append(flap, body);
-      btn.addEventListener("click", () => openCard(index));
-      cardsGrid.appendChild(btn);
+      envelopesTable.appendChild(btn);
     });
   }
 
-  function openCard(index) {
-    const cards = state.cards || [];
-    if (!cards.length || index < 0 || index >= cards.length) return;
+  function markCardOpened(cardId) {
+    if (openedSet.has(cardId)) return;
+    openedSet.add(cardId);
+    saveJson(STORAGE_KEYS.opened, Array.from(openedSet));
+    const el = envelopesTable.querySelector(`.envelope-btn[data-card-id="${CSS.escape(cardId)}"]`);
+    if (el) el.classList.add("is-opened");
+  }
 
-    activeCardIndex = index;
-    const card = cards[index];
+  function fillLetterContent(card) {
+    letterCoverNote.textContent = card.coverText || "";
+    letterTitle.textContent = card.title || "";
+    letterBody.textContent = card.body || "";
+    letterSignature.textContent = card.signature || "";
+    letterSignature.hidden = !card.signature;
 
-    if (!openedIds.includes(card.id)) {
-      openedIds.push(card.id);
-      saveJson(STORAGE_KEYS.opened, openedIds);
-      renderCards();
+    stageEnvelope.setAttribute("data-accent", card.accentColor);
+    stageEnvSeal.innerHTML = SEAL_ICONS[card.sealIcon] || SEAL_ICONS.heart;
+
+    prevCardBtn.disabled = activeIndex <= 0;
+    nextCardBtn.disabled = activeIndex >= config.cards.length - 1;
+  }
+
+  function openLetterWithAnimation(index, triggerEl) {
+    const card = config.cards[index];
+    if (!card) return;
+
+    clearStageTimers();
+    activeIndex = index;
+    lastFocusedEl = triggerEl || document.activeElement;
+    markCardOpened(card.id);
+    fillLetterContent(card);
+
+    letterPaper.classList.remove("is-switching");
+    letterPaper.scrollTop = 0;
+    letterStage.hidden = false;
+    bodyEl.style.overflow = "hidden";
+
+    if (prefersReducedMotion()) {
+      letterStage.setAttribute("data-step", "read");
+      letterCloseBtn.focus();
+      return;
     }
 
-    modalCardLabel.textContent = card.label || `Thiệp ${index + 1}`;
-    modalCardTitle.textContent = card.title || "Lời chúc sinh nhật";
-    modalCardBody.textContent = card.message || "";
-    modalCardSignature.textContent = card.signature || "";
-    modalCardSignature.hidden = !card.signature;
+    letterStage.setAttribute("data-step", "idle");
+    void letterStage.offsetWidth;
+    letterStage.setAttribute("data-step", "enter");
 
-    prevCardBtn.disabled = index === 0;
-    nextCardBtn.disabled = index === cards.length - 1;
-
-    cardModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    closeCardModalBtn.focus();
+    stageTimers.push(
+      setTimeout(() => letterStage.setAttribute("data-step", "flap"), 170),
+      setTimeout(() => letterStage.setAttribute("data-step", "slip"), 410),
+      setTimeout(() => {
+        letterStage.setAttribute("data-step", "read");
+        letterCloseBtn.focus();
+      }, 650)
+    );
   }
 
-  function closeCardModal() {
-    cardModal.hidden = true;
-    document.body.style.overflow = "";
-    activeCardIndex = -1;
+  function switchLetter(newIndex) {
+    if (newIndex < 0 || newIndex >= config.cards.length) return;
+    activeIndex = newIndex;
+    const card = config.cards[newIndex];
+    markCardOpened(card.id);
+
+    if (prefersReducedMotion()) {
+      fillLetterContent(card);
+      letterPaper.scrollTop = 0;
+      return;
+    }
+
+    letterPaper.classList.add("is-switching");
+    stageTimers.push(
+      setTimeout(() => {
+        fillLetterContent(card);
+        letterPaper.scrollTop = 0;
+        letterPaper.classList.remove("is-switching");
+      }, 170)
+    );
   }
 
-  blowAllBtn.addEventListener("click", blowAllCandles);
-  relightBtn.addEventListener("click", initCandles);
+  function closeLetter() {
+    clearStageTimers();
+    letterStage.setAttribute("data-step", "idle");
+    const restoreFocus = lastFocusedEl;
 
-  closeCardModalBtn.addEventListener("click", closeCardModal);
-  doneCardBtn.addEventListener("click", closeCardModal);
-  cardModal.addEventListener("click", (e) => {
-    if (e.target === cardModal) closeCardModal();
-  });
+    const finish = () => {
+      letterStage.hidden = true;
+      bodyEl.style.overflow = "";
+      activeIndex = -1;
+      if (restoreFocus && typeof restoreFocus.focus === "function") {
+        restoreFocus.focus();
+      }
+    };
+
+    if (prefersReducedMotion()) {
+      finish();
+    } else {
+      stageTimers.push(setTimeout(finish, 260));
+    }
+  }
+
+  letterCloseBtn.addEventListener("click", closeLetter);
+  letterBackdrop.addEventListener("click", closeLetter);
 
   prevCardBtn.addEventListener("click", () => {
-    if (activeCardIndex > 0) openCard(activeCardIndex - 1);
+    if (activeIndex > 0) switchLetter(activeIndex - 1);
   });
 
   nextCardBtn.addEventListener("click", () => {
-    if (activeCardIndex < (state.cards || []).length - 1) openCard(activeCardIndex + 1);
+    if (activeIndex < config.cards.length - 1) switchLetter(activeIndex + 1);
   });
 
   document.addEventListener("keydown", (e) => {
-    if (cardModal.hidden) return;
-    if (e.key === "Escape") closeCardModal();
-    if (e.key === "ArrowLeft" && activeCardIndex > 0) openCard(activeCardIndex - 1);
-    if (e.key === "ArrowRight" && activeCardIndex < (state.cards || []).length - 1) openCard(activeCardIndex + 1);
+    if (letterStage.hidden) return;
+    if (e.key === "Escape") closeLetter();
+    if (e.key === "ArrowLeft" && activeIndex > 0) switchLetter(activeIndex - 1);
+    if (e.key === "ArrowRight" && activeIndex < config.cards.length - 1) switchLetter(activeIndex + 1);
   });
 
-  renderPage();
+  // Khởi tạo
+  renderText();
+  buildCandles();
+  renderEnvelopes();
 })();

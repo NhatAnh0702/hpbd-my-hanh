@@ -1,11 +1,11 @@
-# Hướng dẫn chỉnh sửa (dành cho người không chuyên)
+# Hướng dẫn chỉnh sửa nội dung
 
-Trang web được tách thành **2 đường dẫn riêng**:
-- **Trang chính gửi tặng:** `index.html` (chỉ hiển thị **bánh kem thổi nến** và **các thiệp lời chúc**).
-- **Trang chỉnh sửa dành riêng cho người viết:** `edit.html` (không có nút dẫn từ trang chính).
+Trang web gồm **2 đường dẫn riêng**:
+- **Trang quà tặng chính:** `index.html` (Hồi 1: thổi nến dưới ánh sáng ấm → Hồi 2: bàn thiệp phong bì thủ công có hoạt ảnh mở thư).
+- **Trang chỉnh sửa riêng:** `edit.html` (không hiển thị đường dẫn trên trang chính).
 
-## Cách sửa lời chúc & phông chữ
-1. Mở đường dẫn `edit.html` (trên GitHub Pages là `https://nhatanh0702.github.io/hpbd-my-hanh/edit.html`).
-2. Sửa tên người nhận, số ngọn nến (1–8), lời chúc từng thiệp và chọn thử 5 phông chữ tiếng Việt (`Be Vietnam Pro`, `Lora`, `Quicksand`, `Patrick Hand`, `Mali`).
-3. Bấm **Lưu xem thử trên trình duyệt** rồi bấm **Xem trang chính** để duyệt thử.
-4. Khi ưng ý, bấm **Tải file config.js** và chép đè file `js/config.js` trong repo GitHub `hpbd-my-hanh` (Commit lên nhánh `main`). GitHub Pages sẽ tự cập nhật sau khoảng 1 phút.
+## Các bước cập nhật lời chúc
+1. Mở `edit.html` (trên web: `https://nhatanh0702.github.io/hpbd-my-hanh/edit.html`).
+2. Sửa tên người nhận, số nến (`1–8`), lời chúc sau khi thổi nến và nội dung từng phong bì (`coverText`, `title`, `body`, `signature`, màu giấy, con dấu sáp).
+3. Bấm **Lưu xem thử** rồi mở **Xem trang chính** để duyệt trước.
+4. Khi ưng ý, bấm **Tải file config.js** và thay thế file `js/config.js` trên nhánh `main` của repo GitHub `hpbd-my-hanh`.
