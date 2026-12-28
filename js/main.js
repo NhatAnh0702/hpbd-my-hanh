@@ -44,7 +44,7 @@
   const FALLBACK_CONFIG = {
     siteTitle: "Chúc mừng sinh nhật,",
     recipientName: "Mỹ Hạnh",
-    subtitle: "Dành một chút lặng yên cho riêng bạn trước khi mở những điều nhỏ bé hôm nay.",
+    subtitle: "Một góc nhỏ dành riêng cho bạn.",
     candleCount: 5,
     cakeHint: "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến",
     blowAllLabel: "Thổi một hơi tắt hết",
@@ -70,7 +70,7 @@
   const config = loadConfig();
   let openedSet = new Set(loadJson(STORAGE_KEYS.opened, []));
   let candlesLit = [];
-  let isSwiping = false;
+  let activeCandlePointerId = null;
   let actTransitionTimer = null;
   let stageTimers = [];
   let activeIndex = -1;
@@ -339,15 +339,39 @@
   }
 
   function blowAllCandles() {
-    let changed = false;
-    candlesLit.forEach((lit, idx) => {
-      if (lit) {
-        changed = true;
-        candlesLit[idx] = false;
-        setTimeout(() => extinguishVisual(idx), prefersReducedMotion() ? 0 : idx * 55);
-      }
+    const remaining = candlesLit
+      .map((lit, idx) => (lit ? idx : -1))
+      .filter((idx) => idx !== -1)
+      .sort(
+        (a, b) =>
+          Math.abs(a - (candlesLit.length - 1) / 2) -
+          Math.abs(b - (candlesLit.length - 1) / 2)
+      );
+    if (!remaining.length) return;
+
+    remaining.forEach((idx) => {
+      candlesLit[idx] = false;
     });
-    if (changed) checkAllOut();
+    blowAllBtn.disabled = true;
+
+    if (prefersReducedMotion()) {
+      remaining.forEach(extinguishVisual);
+      checkAllOut();
+      return;
+    }
+
+    const step = 95;
+    const fadeDuration = 180;
+    remaining.forEach((idx, order) => {
+      setTimeout(() => {
+        const candle = svgCandlesLayer.querySelector(`.candle-group[data-index="${idx}"]`);
+        if (candle) candle.classList.add("is-blowing");
+        setTimeout(() => {
+          extinguishVisual(idx);
+          if (order === remaining.length - 1) checkAllOut();
+        }, fadeDuration);
+      }, order * step);
+    });
   }
 
   function checkAllOut() {
@@ -356,13 +380,14 @@
     cakeCaption.hidden = true;
     bodyEl.setAttribute("data-lit", "day");
     wishReveal.hidden = false;
+    blowAllBtn.disabled = false;
 
     if (typeof window.launchConfetti === "function") {
       window.launchConfetti(96);
     }
 
     clearTimeout(actTransitionTimer);
-    const delay = prefersReducedMotion() ? 80 : 1250;
+    const delay = 6200;
     actTransitionTimer = setTimeout(() => {
       bodyEl.setAttribute("data-act", "cards");
       relightBtn.hidden = false;
@@ -376,6 +401,7 @@
     wishReveal.hidden = true;
     relightBtn.hidden = true;
     cakeCaption.hidden = false;
+    blowAllBtn.disabled = false;
     buildCandles();
   }
 
@@ -390,22 +416,23 @@
   }
 
   svgCandlesLayer.addEventListener("pointerdown", (e) => {
-    isSwiping = true;
+    if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    activeCandlePointerId = e.pointerId;
+    svgCandlesLayer.setPointerCapture(e.pointerId);
     handleCandlePointerHit(e);
   });
 
-  window.addEventListener("pointermove", (e) => {
-    if (!isSwiping) return;
+  svgCandlesLayer.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activeCandlePointerId) return;
     handleCandlePointerHit(e);
   });
 
-  window.addEventListener("pointerup", () => {
-    isSwiping = false;
-  });
-
-  window.addEventListener("pointercancel", () => {
-    isSwiping = false;
-  });
+  const endCandlePointer = (e) => {
+    if (e.pointerId === activeCandlePointerId) activeCandlePointerId = null;
+  };
+  svgCandlesLayer.addEventListener("pointerup", endCandlePointer);
+  svgCandlesLayer.addEventListener("pointercancel", endCandlePointer);
+  svgCandlesLayer.addEventListener("lostpointercapture", endCandlePointer);
 
   blowAllBtn.addEventListener("click", blowAllCandles);
   relightBtn.addEventListener("click", relightRitual);

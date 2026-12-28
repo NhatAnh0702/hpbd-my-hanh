@@ -15,7 +15,7 @@ window.BIRTHDAY_CONFIG = {
   // Tiêu đề chính (tên người nhận sẽ tự nổi bật trong thẻ <span>)
   siteTitle: "Chúc mừng sinh nhật,",
   recipientName: "Mỹ Hạnh",
-  subtitle: "Dành một chút lặng yên cho riêng bạn trước khi mở những điều nhỏ bé hôm nay.",
+  subtitle: "Một góc nhỏ dành riêng cho bạn.",
 
   // Nghi thức thổi nến (Hồi 1: tối đa 8 ngọn)
   candleCount: 5,
