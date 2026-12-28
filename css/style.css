@@ -438,7 +438,39 @@ body[data-lit="day"] .candle-smoke {
   margin-top: 8px;
   text-align: center;
   max-width: 360px;
+  cursor: pointer;
   animation: fadeUpSoft 1.25s var(--ease-silk);
+}
+
+.wish-reveal:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.wish-visual {
+  white-space: pre-wrap;
+}
+
+.wish-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.wish-character {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.28em);
+  transition: opacity 0.16s ease, transform 0.2s var(--ease-silk);
+}
+
+.wish-character.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wish-reveal.is-complete .wish-character {
+  transition: none;
 }
 
 .wish-reveal-title {
@@ -1134,8 +1166,30 @@ body[data-lit="day"] .story-footer p {
   pointer-events: none;
   transform: translateY(34px) scale(0.92);
   transition:
-    opacity 0.32s var(--ease-silk),
-    transform 0.36s var(--ease-silk);
+    opacity 0.24s var(--ease-silk),
+    transform 0.24s var(--ease-silk),
+    background-color 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.letter-paper[data-accent="rose"] {
+  --paper: #fff8f5;
+  --paper-edge: #e9c9c4;
+}
+
+.letter-paper[data-accent="honey"] {
+  --paper: #fffaf0;
+  --paper-edge: #ead8b4;
+}
+
+.letter-paper[data-accent="sage"] {
+  --paper: #f6faf6;
+  --paper-edge: #cbdccf;
+}
+
+.letter-paper[data-accent="sky"] {
+  --paper: #f4f9fc;
+  --paper-edge: #cbdce8;
 }
 
 .letter-stage[data-step="read"] .letter-paper {
@@ -1144,9 +1198,24 @@ body[data-lit="day"] .story-footer p {
   transform: translateY(0) scale(1);
 }
 
-.letter-paper.is-switching {
+.letter-stage[data-step="read"] .letter-paper.is-switching-next {
   opacity: 0;
-  transform: translateY(10px) scale(0.98);
+  transform: translateX(-38px) rotateY(-2deg) scale(0.985);
+}
+
+.letter-stage[data-step="read"] .letter-paper.is-switching-prev {
+  opacity: 0;
+  transform: translateX(38px) rotateY(2deg) scale(0.985);
+}
+
+.letter-stage[data-step="read"] .letter-paper.is-entering-next {
+  opacity: 0;
+  transform: translateX(38px) rotateY(2deg) scale(0.985);
+}
+
+.letter-stage[data-step="read"] .letter-paper.is-entering-prev {
+  opacity: 0;
+  transform: translateX(-38px) rotateY(-2deg) scale(0.985);
 }
 
 .letter-cover-note {

@@ -1,11 +1,15 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "hpbd_my_hanh_story_config_v3";
+  const STORAGE_KEY = "hpbd_my_hanh_story_config_v4";
   const VALID_ACCENTS = ["rose", "honey", "sage", "sky"];
   const VALID_SEALS = ["heart", "star", "flower", "sparkle", "moon"];
 
-  const defaultConfig = deepClone(window.BIRTHDAY_CONFIG || {});
+  if (!window.BIRTHDAY_CONFIG || !Array.isArray(window.BIRTHDAY_CONFIG.cards)) {
+    throw new Error("js/config.js must define window.BIRTHDAY_CONFIG with a cards array.");
+  }
+
+  const defaultConfig = deepClone(window.BIRTHDAY_CONFIG);
   let state = loadConfig();
   let draftCards = deepClone(state.cards || []);
 
@@ -53,8 +57,9 @@
   function saveLocal(cfg) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      return true;
     } catch {
-      // ignore
+      return false;
     }
   }
 
@@ -73,6 +78,8 @@
   }
 
   function fillForm() {
+    document.title = `Chỉnh sửa lời chúc — ${state.recipientName || ""}`.trim();
+    window.BIRTHDAY_CONFIG = state;
     wRecipientName.value = state.recipientName || "";
     wCandleCount.value = clampCandles(state.candleCount);
     wSiteTitle.value = state.siteTitle || "";
@@ -93,8 +100,8 @@
       const prev = draftCards[i] || {};
       return {
         id: prev.id || `card-${Date.now()}-${i}`,
-        coverText: el.querySelector("[data-field='coverText']").value.trim() || "Dành riêng cho bạn",
-        title: el.querySelector("[data-field='title']").value.trim() || "Lời chúc sinh nhật",
+        coverText: el.querySelector("[data-field='coverText']").value.trim(),
+        title: el.querySelector("[data-field='title']").value.trim(),
         body: el.querySelector("[data-field='body']").value,
         signature: el.querySelector("[data-field='signature']").value.trim(),
         accentColor: safeAccent(el.querySelector("[data-field='accentColor']").value),
@@ -104,12 +111,7 @@
   }
 
   function updatePreview() {
-    const first = draftCards[0] || {
-      coverText: "Gửi một ngày thật êm",
-      title: "Mở đầu ngày mới thật vui",
-      body: "Chúc mừng sinh nhật Mỹ Hạnh!",
-      signature: "Thân gửi bạn"
-    };
+    const first = draftCards[0] || {};
     previewCover.textContent = first.coverText || "";
     previewTitle.textContent = first.title || "";
     previewBody.textContent = first.body || "";
@@ -158,7 +160,7 @@
       const head = document.createElement("div");
       head.className = "writer-card-item-head";
       const label = document.createElement("span");
-      label.textContent = card.coverText || `Phong bì #${index + 1}`;
+      label.textContent = card.coverText || "";
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
@@ -169,7 +171,7 @@
         syncDraftFromDom();
         draftCards.splice(index, 1);
         renderCardsEditor();
-        updatePreview();
+        syncLiveDraft();
       });
 
       head.append(label, removeBtn);
@@ -208,20 +210,12 @@
       const fBody = createField("Nội dung lời chúc", "textarea", "body", card.body || "");
       const fSig = createField("Chữ ký cuối thư", "input", "signature", card.signature || "");
 
-      fCover.querySelector("input").addEventListener("input", (e) => {
-        label.textContent = e.target.value.trim() || `Phong bì #${index + 1}`;
-      });
-
-      if (index === 0) {
-        [fCover, fTitle, fBody, fSig].forEach((node) => {
-          node.querySelector("input, textarea").addEventListener("input", () => {
-            syncDraftFromDom();
-            updatePreview();
-          });
-        });
-      }
-
       wrap.append(head, fCover, row, fTitle, fBody, fSig);
+      wrap.addEventListener("input", () => {
+        label.textContent = fCover.querySelector("input").value.trim();
+        syncLiveDraft();
+      });
+      wrap.addEventListener("change", syncLiveDraft);
       writerCardsList.appendChild(wrap);
     });
   }
@@ -231,7 +225,7 @@
     return Object.assign(deepClone(state), {
       recipientName: wRecipientName.value.trim(),
       candleCount: clampCandles(wCandleCount.value),
-      siteTitle: wSiteTitle.value.trim() || "Chúc mừng sinh nhật,",
+      siteTitle: wSiteTitle.value.trim(),
       subtitle: wSubtitle.value.trim(),
       cakeHint: wCakeHint.value.trim(),
       afterBlowTitle: wAfterBlowTitle.value.trim(),
@@ -240,6 +234,17 @@
       footerText: wFooterText.value.trim(),
       cards: draftCards
     });
+  }
+
+  function syncLiveDraft() {
+    state = collectConfig();
+    window.BIRTHDAY_CONFIG = state;
+    updatePreview();
+    const saved = saveLocal(state);
+    if (!saved) {
+      writerStatus.textContent = "Không lưu được bản nháp trên thiết bị này. Tải hoặc copy config.js để giữ thay đổi.";
+    }
+    return saved;
   }
 
   function buildConfigText(cfg) {
@@ -254,25 +259,41 @@
   }
 
   function handleSave() {
-    state = collectConfig();
-    saveLocal(state);
-    updatePreview();
-    writerStatus.textContent = "Đã lưu xem thử! Bấm 'Xem trang chính' để kiểm tra.";
+    const saved = syncLiveDraft();
+    writerStatus.textContent = saved
+      ? "Đã lưu bản nháp trên thiết bị này. Tải/copy config.js rồi commit để cập nhật web."
+      : "Đã cập nhật trong phiên này. Tải/copy config.js rồi commit để cập nhật web.";
   }
+
+  [
+    wRecipientName,
+    wCandleCount,
+    wSiteTitle,
+    wSubtitle,
+    wCakeHint,
+    wAfterBlowTitle,
+    wAfterBlowMessage,
+    wCardsHint,
+    wFooterText
+  ].forEach((field) => {
+    field.addEventListener("input", syncLiveDraft);
+    field.addEventListener("change", syncLiveDraft);
+  });
 
   addCardBtn.addEventListener("click", () => {
     syncDraftFromDom();
     const idx = draftCards.length;
     draftCards.push({
       id: `card-${Date.now()}`,
-      coverText: "Một lời nhắn nữa",
-      title: "Chúc thêm nhiều điều vui",
-      body: "Viết lời chúc của bạn tại đây...",
-      signature: "Thân gửi bạn",
+      coverText: "",
+      title: "",
+      body: "",
+      signature: "",
       accentColor: VALID_ACCENTS[idx % VALID_ACCENTS.length],
       sealIcon: VALID_SEALS[idx % VALID_SEALS.length]
     });
     renderCardsEditor();
+    syncLiveDraft();
     writerCardsList.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
@@ -280,8 +301,7 @@
   saveWriterBtn.addEventListener("click", handleSave);
 
   downloadConfigBtn.addEventListener("click", () => {
-    state = collectConfig();
-    saveLocal(state);
+    syncLiveDraft();
     const blob = new Blob([buildConfigText(state)], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -291,14 +311,14 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    writerStatus.textContent = "Đã tải file config.js! Chép đè vào js/config.js trên GitHub để cập nhật.";
+    writerStatus.textContent = "Đã tải config.js. Thay file trong repo rồi commit để cập nhật web.";
   });
 
   copyConfigBtn.addEventListener("click", async () => {
-    state = collectConfig();
+    syncLiveDraft();
     try {
       await navigator.clipboard.writeText(buildConfigText(state));
-      writerStatus.textContent = "Đã sao chép mã config.js!";
+      writerStatus.textContent = "Đã copy config.js. Dán vào file rồi commit để cập nhật web.";
     } catch {
       writerStatus.textContent = "Trình duyệt chặn sao chép — hãy bấm 'Tải file config.js'.";
     }
@@ -306,6 +326,7 @@
 
   resetWriterBtn.addEventListener("click", () => {
     state = deepClone(defaultConfig);
+    window.BIRTHDAY_CONFIG = state;
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {

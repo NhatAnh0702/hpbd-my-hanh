@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chúc mừng sinh nhật Mỹ Hạnh</title>
+  <title>Sinh nhật</title>
   <meta
     name="description"
-    content="Thổi nến rồi mở thiệp chúc mừng sinh nhật Mỹ Hạnh."
+    id="pageDescription"
+    content=""
   />
 
   <!-- Open Graph chia sẻ link qua Messenger / Zalo -->
-  <meta property="og:title" content="Chúc mừng sinh nhật Mỹ Hạnh" />
+  <meta property="og:title" id="openGraphTitle" content="" />
   <meta
     property="og:description"
-    content="Thổi nến rồi mở thiệp nhé!"
+    id="openGraphDescription"
+    content=""
   />
   <meta property="og:type" content="website" />
   <!-- Vị trí chờ cho ảnh xem trước (thêm ảnh 1200x630 rồi điền đường dẫn tuyệt đối) -->
@@ -43,15 +45,13 @@
   <div class="paper-grain" aria-hidden="true"></div>
 
   <main class="story-shell">
-    <!-- Đầu trang chung: gộp tên Mỹ Hạnh trong cùng thẻ h1 -->
+    <!-- Tiêu đề được nạp từ config.js -->
     <header class="story-header">
       <h1 class="story-title" id="storyTitle">
-        <span id="siteTitlePrefix">Chúc mừng sinh nhật,</span>
-        <span class="story-name" id="recipientName">Mỹ Hạnh</span>
+        <span id="siteTitlePrefix"></span>
+        <span class="story-name" id="recipientName"></span>
       </h1>
-      <p class="story-subtitle" id="storySubtitle">
-        Một góc nhỏ dành riêng cho bạn.
-      </p>
+      <p class="story-subtitle" id="storySubtitle"></p>
     </header>
 
     <!-- Sân khấu 2 hồi: bánh kem (Hồi 1) -> chuyển sang trái / khuất đi khi bàn thiệp (Hồi 2) xuất hiện -->
@@ -177,33 +177,25 @@
 
         <!-- Gợi ý rất nhẹ & nút phụ kín đáo -->
         <div class="cake-caption" id="cakeCaption">
-          <p class="whisper-hint" id="cakeHint">Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến</p>
-          <button type="button" class="subtle-action" id="blowAllBtn">
-            Thổi một hơi tắt hết
-          </button>
+          <p class="whisper-hint" id="cakeHint"></p>
+          <button type="button" class="subtle-action" id="blowAllBtn"></button>
         </div>
 
         <!-- Thông điệp ngắn hiện ra khi nến vừa tắt -->
         <div class="wish-reveal" id="wishReveal" role="status" aria-live="polite" hidden>
-          <p class="wish-reveal-title" id="afterBlowTitle">Ước một điều thật dịu dàng nhé.</p>
-          <p class="wish-reveal-body" id="afterBlowMessage">
-            Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.
-          </p>
+          <p class="wish-reveal-title" id="afterBlowTitle"></p>
+          <p class="wish-reveal-body" id="afterBlowMessage"></p>
         </div>
 
         <!-- Nút nhỏ chơi lại khi đã chuyển sang Hồi 2 (trên Desktop) -->
-        <button type="button" class="relight-link" id="relightBtn" hidden>
-          Thắp lại nến
-        </button>
+        <button type="button" class="relight-link" id="relightBtn" hidden></button>
       </section>
 
       <!-- HỒI 2: Bàn thiệp thủ công -->
       <section class="act-cards" id="cardsAct" aria-label="Bàn thiệp lời chúc">
         <div class="cards-topbar">
-          <p class="cards-whisper" id="cardsHint">Chạm nhẹ để bóc từng phong bì thư</p>
-          <button type="button" class="back-cake-btn" id="backToCakeBtn">
-            ← Xem bánh kem
-          </button>
+          <p class="cards-whisper" id="cardsHint"></p>
+          <button type="button" class="back-cake-btn" id="backToCakeBtn"></button>
         </div>
 
         <div class="envelopes-table" id="envelopesTable"></div>
@@ -211,7 +203,7 @@
     </div>
 
     <footer class="story-footer">
-      <p id="footerText">Gửi tặng Mỹ Hạnh.</p>
+      <p id="footerText"></p>
     </footer>
   </main>
 

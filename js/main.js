@@ -3,7 +3,7 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const STORAGE_KEYS = {
-    config: "hpbd_my_hanh_story_config_v3",
+    config: "hpbd_my_hanh_story_config_v4",
     opened: "hpbd_my_hanh_story_opened_v3"
   };
 
@@ -41,46 +41,28 @@
       '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 3.5a8.6 8.6 0 1 0 5.1 13.7A7.2 7.2 0 0 1 15.4 3.5z"/></svg>'
   };
 
-  const FALLBACK_CONFIG = {
-    siteTitle: "Chúc mừng sinh nhật,",
-    recipientName: "Mỹ Hạnh",
-    subtitle: "Một góc nhỏ dành riêng cho bạn.",
-    candleCount: 5,
-    cakeHint: "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến",
-    blowAllLabel: "Thổi một hơi tắt hết",
-    afterBlowTitle: "Ước một điều thật dịu dàng nhé.",
-    afterBlowMessage: "Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.",
-    relightLabel: "Thắp lại nến",
-    backToCakeLabel: "← Xem bánh kem",
-    cardsHint: "Chạm nhẹ để bóc từng phong bì thư",
-    cards: [
-      {
-        id: "loi-chuc-mau",
-        coverText: "Gửi một ngày thật êm",
-        title: "Chúc mừng sinh nhật Mỹ Hạnh",
-        body: "Mong tuổi mới của bạn luôn nhiều sức khỏe, niềm vui và thật nhiều khoảnh khắc dịu dàng.",
-        signature: "Thân gửi bạn",
-        accentColor: "rose",
-        sealIcon: "heart"
-      }
-    ],
-    footerText: "Gửi tặng Mỹ Hạnh."
-  };
-
   const config = loadConfig();
   let openedSet = new Set(loadJson(STORAGE_KEYS.opened, []));
   let candlesLit = [];
   let activeCandlePointerId = null;
-  let actTransitionTimer = null;
+  let transitionTimer = null;
+  let typewriterTimer = null;
+  let isTypingWish = false;
+  let typewriterUnits = [];
+  let typewriterIndex = 0;
   let stageTimers = [];
   let activeIndex = -1;
   let lastFocusedEl = null;
+  let isSwitchingLetter = false;
 
   // DOM refs
   const bodyEl = document.body;
   const siteTitlePrefix = document.getElementById("siteTitlePrefix");
   const recipientNameEl = document.getElementById("recipientName");
   const storySubtitle = document.getElementById("storySubtitle");
+  const pageDescription = document.getElementById("pageDescription");
+  const openGraphTitle = document.getElementById("openGraphTitle");
+  const openGraphDescription = document.getElementById("openGraphDescription");
   const svgCandlesLayer = document.getElementById("svgCandlesLayer");
   const cakeCaption = document.getElementById("cakeCaption");
   const cakeHint = document.getElementById("cakeHint");
@@ -132,13 +114,16 @@
   }
 
   function normalizeCard(raw, idx) {
-    const accent = ACCENT_MAP[raw && raw.accentColor] || ACCENT_MAP[raw && raw.colorAccent] || VALID_ACCENTS[idx % VALID_ACCENTS.length];
-    const seal = SEAL_ICONS[raw && raw.sealIcon] ? raw.sealIcon : ["heart", "star", "flower", "sparkle"][idx % 4];
+    const accent =
+      ACCENT_MAP[raw && raw.accentColor] || VALID_ACCENTS[idx % VALID_ACCENTS.length];
+    const seal = SEAL_ICONS[raw && raw.sealIcon]
+      ? raw.sealIcon
+      : ["heart", "star", "flower", "sparkle"][idx % 4];
     return {
       id: (raw && raw.id) || `card-${idx}`,
-      coverText: (raw && raw.coverText) || (raw && raw.preview) || (raw && raw.title) || "Dành riêng cho bạn",
-      title: (raw && raw.title) || "Lời chúc sinh nhật",
-      body: (raw && (raw.body || raw.message)) || "",
+      coverText: (raw && raw.coverText) || "",
+      title: (raw && raw.title) || "",
+      body: (raw && raw.body) || "",
       signature: (raw && raw.signature) || "",
       accentColor: accent,
       sealIcon: seal
@@ -146,11 +131,14 @@
   }
 
   function loadConfig() {
-    const base = Object.assign({}, FALLBACK_CONFIG, window.BIRTHDAY_CONFIG || {});
+    const base = window.BIRTHDAY_CONFIG;
+    if (!base || !Array.isArray(base.cards)) {
+      throw new Error("js/config.js must define window.BIRTHDAY_CONFIG with a cards array.");
+    }
+
     const saved = loadJson(STORAGE_KEYS.config, null);
-    const merged = saved && Array.isArray(saved.cards) ? Object.assign({}, base, saved) : base;
-    const rawCards = Array.isArray(merged.cards) && merged.cards.length ? merged.cards : FALLBACK_CONFIG.cards;
-    merged.cards = rawCards.map(normalizeCard);
+    const merged = Object.assign({}, base, saved && Array.isArray(saved.cards) ? saved : {});
+    merged.cards = merged.cards.map(normalizeCard);
     merged.candleCount = clampCandleCount(merged.candleCount);
     return merged;
   }
@@ -172,21 +160,32 @@
   function clearStageTimers() {
     stageTimers.forEach((id) => clearTimeout(id));
     stageTimers = [];
+    isSwitchingLetter = false;
+    letterPaper.classList.remove(
+      "is-switching",
+      "is-switching-next",
+      "is-switching-prev",
+      "is-entering-next",
+      "is-entering-prev"
+    );
   }
 
   function renderText() {
-    const fullTitle = `${config.siteTitle || "Chúc mừng sinh nhật,"} ${config.recipientName || ""}`.trim();
+    const fullTitle = `${config.siteTitle || ""} ${config.recipientName || ""}`.trim();
     document.title = fullTitle;
-    siteTitlePrefix.textContent = config.siteTitle || "Chúc mừng sinh nhật,";
+    pageDescription.content = config.subtitle || "";
+    openGraphTitle.content = fullTitle;
+    openGraphDescription.content = config.subtitle || "";
+    siteTitlePrefix.textContent = config.siteTitle || "";
     recipientNameEl.textContent = config.recipientName || "";
     storySubtitle.textContent = config.subtitle || "";
-    cakeHint.textContent = config.cakeHint || "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến";
-    blowAllBtn.textContent = config.blowAllLabel || "Thổi một hơi tắt hết";
-    afterBlowTitle.textContent = config.afterBlowTitle || "Ước một điều thật dịu dàng nhé.";
+    cakeHint.textContent = config.cakeHint || "";
+    blowAllBtn.textContent = config.blowAllLabel || "";
+    afterBlowTitle.textContent = config.afterBlowTitle || "";
     afterBlowMessage.textContent = config.afterBlowMessage || "";
-    relightBtn.textContent = config.relightLabel || "Thắp lại nến";
-    backToCakeBtn.textContent = config.backToCakeLabel || "← Xem bánh kem";
-    cardsHint.textContent = config.cardsHint || "Chạm nhẹ để bóc từng phong bì thư";
+    relightBtn.textContent = config.relightLabel || "";
+    backToCakeBtn.textContent = config.backToCakeLabel || "";
+    cardsHint.textContent = config.cardsHint || "";
     footerText.textContent = config.footerText || "";
   }
 
@@ -374,28 +373,138 @@
     });
   }
 
+  function clearWishTimers() {
+    clearTimeout(typewriterTimer);
+    clearTimeout(transitionTimer);
+    typewriterTimer = null;
+    transitionTimer = null;
+    isTypingWish = false;
+    typewriterUnits = [];
+    typewriterIndex = 0;
+  }
+
+  function restoreWishText() {
+    [afterBlowTitle, afterBlowMessage].forEach((el) => {
+      const fullText = el.getAttribute("aria-label");
+      if (fullText !== null) {
+        el.textContent = fullText;
+        el.removeAttribute("aria-label");
+      }
+    });
+    wishReveal.classList.remove("is-complete");
+    wishReveal.style.minHeight = "";
+  }
+
+  function addWishTextUnits(element, text) {
+    element.setAttribute("aria-label", text);
+    const visual = document.createElement("span");
+    visual.className = "wish-visual";
+    visual.setAttribute("aria-hidden", "true");
+    element.replaceChildren(visual);
+
+    let word = null;
+    Array.from(text.replace(/\r\n?/g, "\n")).forEach((character) => {
+      if (character === "\n") {
+        word = null;
+        visual.appendChild(document.createElement("br"));
+        typewriterUnits.push({ delay: 480 });
+        return;
+      }
+
+      if (/\s/.test(character)) {
+        word = null;
+        visual.appendChild(document.createTextNode(character));
+        typewriterUnits.push({ delay: 38 });
+        return;
+      }
+
+      if (!word) {
+        word = document.createElement("span");
+        word.className = "wish-word";
+        visual.appendChild(word);
+      }
+
+      const glyph = document.createElement("span");
+      glyph.className = "wish-character";
+      glyph.textContent = character;
+      word.appendChild(glyph);
+
+      const delay = character === "," ? 150 : /[.!?…]/.test(character) ? 340 : 38;
+      typewriterUnits.push({ element: glyph, delay });
+    });
+  }
+
+  function scheduleCardsTransition() {
+    clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(() => {
+      transitionTimer = null;
+      bodyEl.setAttribute("data-act", "cards");
+      relightBtn.hidden = false;
+    }, 700);
+  }
+
+  function finishWishTyping() {
+    if (!isTypingWish) return;
+
+    clearTimeout(typewriterTimer);
+    typewriterTimer = null;
+    wishReveal.classList.add("is-complete");
+    typewriterUnits.forEach((unit) => {
+      if (unit.element) unit.element.classList.add("is-visible");
+    });
+    isTypingWish = false;
+    scheduleCardsTransition();
+  }
+
+  function revealNextWishCharacter() {
+    if (!isTypingWish) return;
+
+    const unit = typewriterUnits[typewriterIndex];
+    if (!unit) {
+      finishWishTyping();
+      return;
+    }
+
+    if (unit.element) unit.element.classList.add("is-visible");
+    typewriterIndex += 1;
+    typewriterTimer = setTimeout(revealNextWishCharacter, unit.delay);
+  }
+
+  function startWishTyping() {
+    clearWishTimers();
+    restoreWishText();
+    wishReveal.hidden = false;
+
+    if (prefersReducedMotion()) {
+      scheduleCardsTransition();
+      return;
+    }
+
+    typewriterUnits = [];
+    addWishTextUnits(afterBlowTitle, afterBlowTitle.textContent);
+    addWishTextUnits(afterBlowMessage, afterBlowMessage.textContent);
+    wishReveal.style.minHeight = `${wishReveal.getBoundingClientRect().height}px`;
+    isTypingWish = true;
+    revealNextWishCharacter();
+  }
+
   function checkAllOut() {
     if (candlesLit.some(Boolean)) return;
 
     cakeCaption.hidden = true;
     bodyEl.setAttribute("data-lit", "day");
-    wishReveal.hidden = false;
     blowAllBtn.disabled = false;
+
+    startWishTyping();
 
     if (typeof window.launchConfetti === "function") {
       window.launchConfetti(96);
     }
-
-    clearTimeout(actTransitionTimer);
-    const delay = 6200;
-    actTransitionTimer = setTimeout(() => {
-      bodyEl.setAttribute("data-act", "cards");
-      relightBtn.hidden = false;
-    }, delay);
   }
 
   function relightRitual() {
-    clearTimeout(actTransitionTimer);
+    clearWishTimers();
+    restoreWishText();
     bodyEl.setAttribute("data-act", "candles");
     bodyEl.setAttribute("data-lit", "candles");
     wishReveal.hidden = true;
@@ -404,6 +513,15 @@
     blowAllBtn.disabled = false;
     buildCandles();
   }
+
+  wishReveal.tabIndex = 0;
+  wishReveal.addEventListener("click", finishWishTyping);
+  wishReveal.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && isTypingWish) {
+      e.preventDefault();
+      finishWishTyping();
+    }
+  });
 
   // Hỗ trợ chạm từng ngọn HOẶC nhấn giữ và vuốt ngang qua ngọn lửa
   function handleCandlePointerHit(e) {
@@ -506,10 +624,11 @@
     letterSignature.hidden = !card.signature;
 
     stageEnvelope.setAttribute("data-accent", card.accentColor);
+    letterPaper.setAttribute("data-accent", card.accentColor);
     stageEnvSeal.innerHTML = SEAL_ICONS[card.sealIcon] || SEAL_ICONS.heart;
 
-    prevCardBtn.disabled = activeIndex <= 0;
-    nextCardBtn.disabled = activeIndex >= config.cards.length - 1;
+    prevCardBtn.disabled = isSwitchingLetter || activeIndex <= 0;
+    nextCardBtn.disabled = isSwitchingLetter || activeIndex >= config.cards.length - 1;
   }
 
   function openLetterWithAnimation(index, triggerEl) {
@@ -548,24 +667,46 @@
   }
 
   function switchLetter(newIndex) {
-    if (newIndex < 0 || newIndex >= config.cards.length) return;
-    activeIndex = newIndex;
+    if (isSwitchingLetter || newIndex < 0 || newIndex >= config.cards.length) return;
+
     const card = config.cards[newIndex];
-    markCardOpened(card.id);
+    const direction = newIndex > activeIndex ? "next" : "prev";
 
     if (prefersReducedMotion()) {
+      activeIndex = newIndex;
+      markCardOpened(card.id);
       fillLetterContent(card);
       letterPaper.scrollTop = 0;
       return;
     }
 
-    letterPaper.classList.add("is-switching");
+    clearStageTimers();
+    isSwitchingLetter = true;
+    prevCardBtn.disabled = true;
+    nextCardBtn.disabled = true;
+    markCardOpened(card.id);
+
+    const outgoingClass = `is-switching-${direction}`;
+    const enteringClass = `is-entering-${direction}`;
+    letterPaper.classList.add(outgoingClass);
     stageTimers.push(
       setTimeout(() => {
+        activeIndex = newIndex;
         fillLetterContent(card);
         letterPaper.scrollTop = 0;
-        letterPaper.classList.remove("is-switching");
-      }, 170)
+        letterPaper.classList.remove(outgoingClass);
+        letterPaper.classList.add(enteringClass);
+        void letterPaper.offsetWidth;
+        letterPaper.classList.remove(enteringClass);
+
+        stageTimers.push(
+          setTimeout(() => {
+            isSwitchingLetter = false;
+            prevCardBtn.disabled = activeIndex <= 0;
+            nextCardBtn.disabled = activeIndex >= config.cards.length - 1;
+          }, 240)
+        );
+      }, 240)
     );
   }
 

@@ -1,23 +1,7 @@
-/**
- * ============================================================
- *  CẤU HÌNH TRANG WEB CHÚC MỪNG SINH NHẬT MỸ HẠNH
- * ============================================================
- *  Mọi lời chúc và thông tin đều tập trung ở file này để dễ sửa.
- *  Bạn chỉ cần đổi nội dung nằm trong dấu ngoặc kép "..."
- *  (hoặc mở đường dẫn edit.html để chỉnh trực quan rồi tải file).
- *
- *  - accentColor hỗ trợ: "rose", "honey", "sage", "sky"
- *  - sealIcon hỗ trợ:    "heart", "star", "flower", "sparkle", "moon"
- *  - candleCount:        số ngọn nến từ 1 đến tối đa 8
- */
-
 window.BIRTHDAY_CONFIG = {
-  // Tiêu đề chính (tên người nhận sẽ tự nổi bật trong thẻ <span>)
   siteTitle: "Chúc mừng sinh nhật,",
   recipientName: "Mỹ Hạnh",
   subtitle: "Một góc nhỏ dành riêng cho bạn.",
-
-  // Nghi thức thổi nến (Hồi 1: tối đa 8 ngọn)
   candleCount: 5,
   cakeHint: "Chạm hoặc vuốt nhẹ qua từng ngọn lửa để thổi nến",
   blowAllLabel: "Thổi một hơi tắt hết",
@@ -25,20 +9,15 @@ window.BIRTHDAY_CONFIG = {
   afterBlowMessage: "Mong tuổi mới của bạn luôn ấm áp, an yên và có thật nhiều ngày vui.",
   relightLabel: "Thắp lại nến",
   backToCakeLabel: "← Xem bánh kem",
-
-  // Gợi ý nhẹ duy nhất ở bàn thiệp (Hồi 2)
   cardsHint: "Chạm nhẹ để bóc từng phong bì thư",
-
-  // Danh sách các phong bì lời chúc
-  // (Mặt ngoài chỉ hiển thị coverText ngắn — không ghi số thứ tự)
   cards: [
     {
       id: "buoi-sang-vui",
       coverText: "Gửi một ngày thật êm",
       title: "Mở đầu ngày mới thật vui",
       body:
-        "Chúc mừng sinh nhật Mỹ Hạnh!\n\nMong rằng hôm nay của bạn bắt đầu bằng một nụ cười thật tươi, có những cuộc trò chuyện ấm áp và thật nhiều khoảnh khắc khiến bạn thấy hạnh phúc.\n\n[Bạn có thể chỉnh sửa lời chúc này tại edit.html hoặc trong js/config.js.]",
-      signature: "Thân gửi bạn",
+        "Chúc mừng sinh nhật Mỹ Hạnh!\n\nMong hôm nay có thật nhiều tiếng cười, những điều bất ngờ dễ thương và những người bạn thương ở bên.",
+      signature: "Thân mến",
       accentColor: "rose",
       sealIcon: "heart"
     },
@@ -47,8 +26,8 @@ window.BIRTHDAY_CONFIG = {
       coverText: "Cho tuổi mới rực rỡ",
       title: "Những điều dịu dàng phía trước",
       body:
-        "Chúc bạn bước sang tuổi mới luôn khỏe mạnh, bình an và giữ mãi sự nhiệt huyết như hiện tại.\n\nHy vọng mọi dự định bạn đang ấp ủ đều đi đúng nhịp bạn mong, và mỗi ngày trôi qua đều có thêm một lý do nhỏ để mỉm cười.\n\n[Thay bằng kỷ niệm hoặc lời chúc riêng của bạn nhé.]",
-      signature: "Gửi thật nhiều may mắn",
+        "Chúc tuổi mới của bạn nhiều sức khỏe, bình an và luôn đủ tự tin để theo đuổi điều mình thích.\n\nMong mỗi ngày đều có một niềm vui nhỏ để nhớ.",
+      signature: "Gửi bạn thật nhiều may mắn",
       accentColor: "honey",
       sealIcon: "star"
     },
@@ -57,7 +36,7 @@ window.BIRTHDAY_CONFIG = {
       coverText: "Chút nhắn gửi riêng",
       title: "Cảm ơn vì đã luôn dễ mến",
       body:
-        "Cảm ơn bạn vì luôn là một người bạn chân thành và đáng quý.\n\nDù bận rộn đến đâu, mong bạn vẫn luôn dành chút thời gian chăm sóc bản thân và tận hưởng những niềm vui giản dị xung quanh mình.\n\n[Bạn có thể viết thêm lời nhắn thân mật tại đây.]",
+        "Cảm ơn vì bạn luôn chân thành và dễ mến.\n\nMong bạn luôn có thời gian cho bản thân, được yêu thương và làm những điều khiến mình vui.",
       signature: "Luôn quý mến bạn",
       accentColor: "sage",
       sealIcon: "flower"
@@ -67,12 +46,11 @@ window.BIRTHDAY_CONFIG = {
       coverText: "Hẹn một ngày gặp lại",
       title: "Lời hẹn cho những ngày sắp tới",
       body:
-        "Sinh nhật thật vui nhé!\n\nChúc tuổi mới mang đến cho bạn nhiều chuyến đi thú vị, nhiều trải nghiệm đáng nhớ và những người luôn yêu thương, ủng hộ bạn.\n\nHẹn sớm gặp nhau để chúc mừng trực tiếp nha!",
+        "Chúc bạn có một ngày sinh nhật thật vui!\n\nMong tuổi mới mang đến nhiều chuyến đi hay, trải nghiệm mới và dịp để mình gặp nhau. Hẹn sớm gặp bạn nhé!",
       signature: "Hẹn sớm gặp bạn",
       accentColor: "sky",
       sealIcon: "sparkle"
     }
   ],
-
   footerText: "Gửi tặng Mỹ Hạnh."
 };
