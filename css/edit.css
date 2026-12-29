@@ -250,6 +250,61 @@ body {
   gap: 10px;
 }
 
+.writer-memories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.writer-memory-item {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fcf9f4;
+}
+
+.memory-editor-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.memory-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+}
+
+.memory-source-field {
+  grid-column: 1 / -1;
+}
+
+.memory-source-field input {
+  font-size: 0.78rem;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 17px;
+  height: 17px;
+  accent-color: #9f6a56;
+}
+
+.memory-download {
+  margin-bottom: 6px;
+}
+
+.memory-download[hidden] {
+  display: none;
+}
+
 .note-delete {
   border: none;
   background: transparent;
@@ -342,7 +397,12 @@ body {
 
 @media (max-width: 560px) {
   .edit-row,
-  .writer-card-row {
+  .writer-card-row,
+  .memory-editor-fields {
     grid-template-columns: 1fr;
+  }
+
+  .memory-source-field {
+    grid-column: auto;
   }
 }

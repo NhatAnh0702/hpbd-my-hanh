@@ -13,6 +13,7 @@
   />
 
   <link rel="stylesheet" href="css/edit.css" />
+  <link rel="stylesheet" href="css/memories.css" />
 </head>
 <body>
   <header class="edit-topbar">
@@ -87,6 +88,59 @@
         </div>
         <div id="writerCardsList" class="writer-cards-list"></div>
       </section>
+
+      <section class="edit-card">
+        <h2 class="edit-section-title">Hộp quà &amp; ảnh kỷ niệm</h2>
+        <div class="field">
+          <label for="wPhotoGiftTitle">Tiêu đề hộp quà</label>
+          <input id="wPhotoGiftTitle" type="text" />
+        </div>
+        <div class="field">
+          <label for="wPhotoGiftHint">Lời nhắn cạnh hộp</label>
+          <textarea id="wPhotoGiftHint" rows="2"></textarea>
+        </div>
+        <div class="edit-row">
+          <div class="field">
+            <label for="wPhotoGiftOpenLabel">Nút mở hộp</label>
+            <input id="wPhotoGiftOpenLabel" type="text" />
+          </div>
+          <div class="field">
+            <label for="wPhotoGiftOpenedLabel">Nút khi đã mở</label>
+            <input id="wPhotoGiftOpenedLabel" type="text" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="wMemoriesTitle">Tiêu đề album</label>
+          <input id="wMemoriesTitle" type="text" />
+        </div>
+        <div class="field">
+          <label for="wMemoriesHint">Lời nhắn trong album</label>
+          <textarea id="wMemoriesHint" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="wMemoriesEmptyMessage">Lời nhắn khi chưa có ảnh</label>
+          <input id="wMemoriesEmptyMessage" type="text" />
+        </div>
+        <div class="field">
+          <label for="wMemoriesBackLabel">Nút quay lại thiệp</label>
+          <input id="wMemoriesBackLabel" type="text" />
+        </div>
+        <label class="checkbox-field">
+          <input id="wGiftOpenedByDefault" type="checkbox" />
+          <span>Mở album ngay khi vào trang</span>
+        </label>
+      </section>
+
+      <section class="edit-card">
+        <div class="edit-section-head">
+          <h2 class="edit-section-title">Ảnh kỷ niệm</h2>
+          <button type="button" class="btn btn-soft btn-sm" id="addMemoryBtn">+ Thêm ảnh</button>
+        </div>
+        <p class="edit-hint">
+          Tải ảnh lên để nén và xem trước. Để đăng web, tải ảnh đã nén vào <code>assets/memories</code>, đổi đường dẫn ảnh sang <code>assets/memories/ten-anh.jpg</code>, rồi xuất <code>config.js</code>. Ảnh base64 làm file config nặng; bản nháp quá giới hạn trình duyệt sẽ báo lỗi.
+        </p>
+        <div id="writerMemoriesList" class="writer-memories-list"></div>
+      </section>
     </div>
 
     <aside class="edit-sidebar">
@@ -98,6 +152,15 @@
           <div class="preview-body" id="previewBody"></div>
           <p class="preview-sig" id="previewSig"></p>
         </article>
+      </section>
+
+      <section class="edit-card">
+        <h2 class="edit-section-title">Xem trước ảnh</h2>
+        <figure class="memory-frame memory-frame--polaroid editor-memory-preview" id="previewMemoryFrame">
+          <img id="previewMemoryImage" alt="" hidden />
+          <figcaption id="previewMemoryCaption"></figcaption>
+        </figure>
+        <p class="edit-hint" id="previewMemoryEmpty">Thêm ảnh để xem viền và thứ tự album.</p>
       </section>
 
       <section class="edit-card">
