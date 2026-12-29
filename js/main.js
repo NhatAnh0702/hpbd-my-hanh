@@ -8,6 +8,7 @@
   };
 
   const VALID_ACCENTS = ["rose", "honey", "sage", "sky"];
+  const VALID_FRAME_STYLES = ["polaroid", "film", "classic", "soft-border"];
   const ACCENT_MAP = {
     coral: "rose",
     amber: "honey",
@@ -54,6 +55,11 @@
   let activeIndex = -1;
   let lastFocusedEl = null;
   let isSwitchingLetter = false;
+  let giftOpened = Boolean(config.photoGift.openedByDefault);
+  let giftOpenTimer = null;
+  let activeMemoryIndex = -1;
+  let memoryReturnFocus = null;
+  let visibleMemories = [];
 
   // DOM refs
   const bodyEl = document.body;
@@ -75,6 +81,23 @@
   const backToCakeBtn = document.getElementById("backToCakeBtn");
   const envelopesTable = document.getElementById("envelopesTable");
   const footerText = document.getElementById("footerText");
+  const photoGiftTitle = document.getElementById("photoGiftTitle");
+  const photoGiftHint = document.getElementById("photoGiftHint");
+  const photoGiftButton = document.getElementById("photoGiftButton");
+  const photoGiftButtonLabel = document.getElementById("photoGiftButtonLabel");
+  const memoriesSection = document.getElementById("memoriesSection");
+  const memoriesTitle = document.getElementById("memoriesTitle");
+  const memoriesHint = document.getElementById("memoriesHint");
+  const memoriesEmpty = document.getElementById("memoriesEmpty");
+  const memoryGallery = document.getElementById("memoryGallery");
+  const backToCardsFromMemories = document.getElementById("backToCardsFromMemories");
+  const memoryLightbox = document.getElementById("memoryLightbox");
+  const memoryLightboxBackdrop = document.getElementById("memoryLightboxBackdrop");
+  const memoryLightboxClose = document.getElementById("memoryLightboxClose");
+  const memoryLightboxPrevious = document.getElementById("memoryLightboxPrevious");
+  const memoryLightboxNext = document.getElementById("memoryLightboxNext");
+  const memoryLightboxImage = document.getElementById("memoryLightboxImage");
+  const memoryLightboxCaption = document.getElementById("memoryLightboxCaption");
 
   // Letter stage refs
   const letterStage = document.getElementById("letterStage");
@@ -130,6 +153,17 @@
     };
   }
 
+  function normalizeMemory(raw, index) {
+    const style =
+      raw && VALID_FRAME_STYLES.includes(raw.frameStyle) ? raw.frameStyle : "polaroid";
+    return {
+      id: (raw && raw.id) || `memory-${index + 1}`,
+      src: (raw && typeof raw.src === "string" && raw.src) || "",
+      caption: (raw && typeof raw.caption === "string" && raw.caption) || "",
+      frameStyle: style
+    };
+  }
+
   function loadConfig() {
     const base = window.BIRTHDAY_CONFIG;
     if (!base || !Array.isArray(base.cards)) {
@@ -139,6 +173,19 @@
     const saved = loadJson(STORAGE_KEYS.config, null);
     const merged = Object.assign({}, base, saved && Array.isArray(saved.cards) ? saved : {});
     merged.cards = merged.cards.map(normalizeCard);
+    merged.memories = Array.isArray(merged.memories)
+      ? merged.memories.map(normalizeMemory)
+      : [];
+    merged.photoGift = Object.assign(
+      {},
+      base.photoGift || {},
+      saved &&
+      saved.photoGift &&
+      typeof saved.photoGift === "object" &&
+      !Array.isArray(saved.photoGift)
+        ? saved.photoGift
+        : {}
+    );
     merged.candleCount = clampCandleCount(merged.candleCount);
     return merged;
   }
@@ -187,6 +234,20 @@
     backToCakeBtn.textContent = config.backToCakeLabel || "";
     cardsHint.textContent = config.cardsHint || "";
     footerText.textContent = config.footerText || "";
+    photoGiftTitle.textContent = config.photoGift.title || "";
+    photoGiftHint.textContent = config.photoGift.hint || "";
+    memoriesTitle.textContent = config.photoGift.memoriesTitle || "";
+    memoriesHint.textContent = config.photoGift.memoriesHint || "";
+    memoriesEmpty.textContent = config.photoGift.emptyMessage || "";
+    backToCardsFromMemories.textContent = config.photoGift.backLabel || "";
+    photoGiftButtonLabel.textContent = config.photoGift.openLabel || "";
+    photoGiftButton.setAttribute("aria-label", config.photoGift.openLabel || "");
+    memoryLightboxClose.textContent = "×";
+    memoryLightboxClose.setAttribute("aria-label", config.photoGift.closeLabel || "");
+    memoryLightboxPrevious.textContent = "‹";
+    memoryLightboxPrevious.setAttribute("aria-label", config.photoGift.previousLabel || "");
+    memoryLightboxNext.textContent = "›";
+    memoryLightboxNext.setAttribute("aria-label", config.photoGift.nextLabel || "");
   }
 
   /* ----------------------------------------------------------
@@ -503,6 +564,10 @@
   }
 
   function relightRitual() {
+    clearTimeout(giftOpenTimer);
+    giftOpenTimer = null;
+    photoGiftButton.disabled = false;
+    photoGiftButton.classList.remove("is-opening");
     clearWishTimers();
     restoreWishText();
     bodyEl.setAttribute("data-act", "candles");
@@ -606,6 +671,136 @@
 
       envelopesTable.appendChild(btn);
     });
+  }
+
+  function renderMemories() {
+    visibleMemories = config.memories.filter((memory) => memory.src.trim());
+    memoryGallery.replaceChildren();
+
+    visibleMemories.forEach((memory, index) => {
+      const figure = document.createElement("figure");
+      figure.className = `memory-frame memory-frame--${memory.frameStyle}`;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "memory-photo-button";
+      button.addEventListener("click", () => openMemoryLightbox(index, button));
+
+      const image = document.createElement("img");
+      image.src = memory.src;
+      image.alt = memory.caption || "Ảnh kỷ niệm";
+      image.loading = "lazy";
+      image.decoding = "async";
+      button.appendChild(image);
+
+      const caption = document.createElement("figcaption");
+      caption.textContent = memory.caption || "";
+      figure.append(button, caption);
+      memoryGallery.appendChild(figure);
+    });
+
+    memoriesEmpty.hidden = visibleMemories.length > 0;
+  }
+
+  function renderGiftState() {
+    giftOpened = Boolean(config.photoGift.openedByDefault);
+    photoGiftButtonLabel.textContent = giftOpened
+      ? config.photoGift.openedLabel || ""
+      : config.photoGift.openLabel || "";
+    photoGiftButton.setAttribute("aria-label", photoGiftButtonLabel.textContent);
+    photoGiftButton.setAttribute("aria-expanded", String(giftOpened));
+    photoGiftButton.classList.toggle("is-opened", giftOpened);
+    photoGiftButton.disabled = false;
+    memoriesSection.hidden = !giftOpened;
+    memoriesSection.classList.toggle("is-visible", giftOpened);
+  }
+
+  function revealMemories() {
+    giftOpenTimer = null;
+    giftOpened = true;
+    photoGiftButton.disabled = false;
+    photoGiftButton.classList.remove("is-opening");
+    photoGiftButton.classList.add("is-opened");
+    photoGiftButton.setAttribute("aria-expanded", "true");
+    photoGiftButtonLabel.textContent = config.photoGift.openedLabel || "";
+    photoGiftButton.setAttribute("aria-label", photoGiftButtonLabel.textContent);
+    memoriesSection.hidden = false;
+
+    const scrollToMemories = () => {
+      memoriesSection.classList.add("is-visible");
+      memoriesSection.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start"
+      });
+      memoriesTitle.focus({ preventScroll: true });
+    };
+
+    if (prefersReducedMotion()) scrollToMemories();
+    else requestAnimationFrame(scrollToMemories);
+  }
+
+  function openPhotoGift() {
+    if (giftOpened) {
+      memoriesSection.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start"
+      });
+      return;
+    }
+
+    photoGiftButton.disabled = true;
+    photoGiftButton.classList.add("is-opening");
+    if (prefersReducedMotion()) {
+      revealMemories();
+    } else {
+      giftOpenTimer = setTimeout(revealMemories, 680);
+    }
+  }
+
+  function updateMemoryLightbox() {
+    const memory = visibleMemories[activeMemoryIndex];
+    if (!memory) return;
+    memoryLightboxImage.src = memory.src;
+    memoryLightboxImage.alt = memory.caption || "Ảnh kỷ niệm";
+    memoryLightboxCaption.textContent = memory.caption || "";
+    memoryLightbox.setAttribute("aria-label", memory.caption || "Ảnh kỷ niệm");
+    const frame = memoryLightbox.querySelector(".memory-lightbox-frame");
+    frame.className = `memory-frame memory-frame--${memory.frameStyle} memory-lightbox-frame`;
+    memoryLightboxPrevious.disabled = activeMemoryIndex <= 0;
+    memoryLightboxNext.disabled = activeMemoryIndex >= visibleMemories.length - 1;
+    const hideNavigation = visibleMemories.length < 2;
+    memoryLightbox.classList.toggle("single-memory", hideNavigation);
+    memoryLightboxPrevious.hidden = hideNavigation;
+    memoryLightboxNext.hidden = hideNavigation;
+  }
+
+  function openMemoryLightbox(index, trigger) {
+    if (index < 0 || index >= visibleMemories.length) return;
+    activeMemoryIndex = index;
+    memoryReturnFocus = trigger;
+    updateMemoryLightbox();
+    memoryLightbox.hidden = false;
+    bodyEl.style.overflow = "hidden";
+    if (prefersReducedMotion()) memoryLightbox.classList.add("is-open");
+    else requestAnimationFrame(() => memoryLightbox.classList.add("is-open"));
+    memoryLightboxClose.focus();
+  }
+
+  function closeMemoryLightbox() {
+    memoryLightbox.classList.remove("is-open");
+    memoryLightbox.hidden = true;
+    bodyEl.style.overflow = "";
+    activeMemoryIndex = -1;
+    if (memoryReturnFocus && typeof memoryReturnFocus.focus === "function") {
+      memoryReturnFocus.focus();
+    }
+  }
+
+  function showAdjacentMemory(offset) {
+    const nextIndex = activeMemoryIndex + offset;
+    if (nextIndex < 0 || nextIndex >= visibleMemories.length) return;
+    activeMemoryIndex = nextIndex;
+    updateMemoryLightbox();
   }
 
   function markCardOpened(cardId) {
@@ -733,6 +928,18 @@
 
   letterCloseBtn.addEventListener("click", closeLetter);
   letterBackdrop.addEventListener("click", closeLetter);
+  photoGiftButton.addEventListener("click", openPhotoGift);
+  backToCardsFromMemories.addEventListener("click", () => {
+    bodyEl.setAttribute("data-act", "cards");
+    document.getElementById("cardsAct").scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start"
+    });
+  });
+  memoryLightboxClose.addEventListener("click", closeMemoryLightbox);
+  memoryLightboxBackdrop.addEventListener("click", closeMemoryLightbox);
+  memoryLightboxPrevious.addEventListener("click", () => showAdjacentMemory(-1));
+  memoryLightboxNext.addEventListener("click", () => showAdjacentMemory(1));
 
   prevCardBtn.addEventListener("click", () => {
     if (activeIndex > 0) switchLetter(activeIndex - 1);
@@ -743,6 +950,12 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (!memoryLightbox.hidden) {
+      if (e.key === "Escape") closeMemoryLightbox();
+      if (e.key === "ArrowLeft") showAdjacentMemory(-1);
+      if (e.key === "ArrowRight") showAdjacentMemory(1);
+      return;
+    }
     if (letterStage.hidden) return;
     if (e.key === "Escape") closeLetter();
     if (e.key === "ArrowLeft" && activeIndex > 0) switchLetter(activeIndex - 1);
@@ -753,4 +966,6 @@
   renderText();
   buildCandles();
   renderEnvelopes();
+  renderMemories();
+  renderGiftState();
 })();

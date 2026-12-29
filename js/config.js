@@ -10,6 +10,21 @@ window.BIRTHDAY_CONFIG = {
   relightLabel: "Thắp lại nến",
   backToCakeLabel: "← Xem bánh kem",
   cardsHint: "Chạm nhẹ để bóc từng phong bì thư",
+  photoGift: {
+    title: "Món quà nhỏ dành cho bạn",
+    hint: "Mở hộp quà để xem lại những khoảnh khắc vui.",
+    openLabel: "Mở hộp quà",
+    openedLabel: "Xem ảnh kỷ niệm",
+    memoriesTitle: "Ảnh kỷ niệm",
+    memoriesHint: "Một góc nhỏ để cất những ngày vui.",
+    emptyMessage: "Chưa có ảnh ở đây. Có thể thêm ảnh trong trang Editor nhé.",
+    backLabel: "Quay lại thiệp",
+    closeLabel: "Đóng ảnh",
+    previousLabel: "Ảnh trước",
+    nextLabel: "Ảnh tiếp",
+    openedByDefault: false
+  },
+  memories: [],
   cards: [
     {
       id: "buoi-sang-vui",

@@ -37,6 +37,7 @@
   />
 
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/memories.css" />
 </head>
 <body data-act="candles">
   <!-- Hai lớp nền crossfade 60fps: ánh nến ấm -> buổi tiệc sáng kem -->
@@ -202,6 +203,34 @@
       </section>
     </div>
 
+    <section class="photo-gift" id="photoGift" aria-labelledby="photoGiftTitle">
+      <div class="photo-gift-copy">
+        <h2 id="photoGiftTitle"></h2>
+        <p id="photoGiftHint"></p>
+      </div>
+      <button class="photo-gift-button" id="photoGiftButton" type="button" aria-expanded="false" aria-controls="memoriesSection">
+        <span class="gift-illustration" aria-hidden="true">
+          <span class="gift-box-lid"></span>
+          <span class="gift-box-body"><span class="gift-ribbon"></span></span>
+          <span class="gift-bow gift-bow-left"></span>
+          <span class="gift-bow gift-bow-right"></span>
+        </span>
+        <span id="photoGiftButtonLabel"></span>
+      </button>
+    </section>
+
+    <section class="memories-section" id="memoriesSection" aria-labelledby="memoriesTitle" hidden>
+      <header class="memories-header">
+        <div>
+          <h2 id="memoriesTitle" tabindex="-1"></h2>
+          <p id="memoriesHint"></p>
+        </div>
+        <button class="back-to-cards-btn" id="backToCardsFromMemories" type="button"></button>
+      </header>
+      <p class="memories-empty" id="memoriesEmpty" hidden></p>
+      <div class="memory-gallery" id="memoryGallery"></div>
+    </section>
+
     <footer class="story-footer">
       <p id="footerText"></p>
     </footer>
@@ -251,6 +280,19 @@
           </button>
         </nav>
       </article>
+    </div>
+  </div>
+
+  <div class="memory-lightbox" id="memoryLightbox" role="dialog" aria-modal="true" aria-labelledby="memoryLightboxCaption" hidden>
+    <div class="memory-lightbox-backdrop" id="memoryLightboxBackdrop"></div>
+    <div class="memory-lightbox-content">
+      <button class="memory-lightbox-close" id="memoryLightboxClose" type="button"></button>
+      <button class="memory-lightbox-nav memory-lightbox-prev" id="memoryLightboxPrevious" type="button"></button>
+      <figure class="memory-lightbox-frame">
+        <img id="memoryLightboxImage" alt="" />
+        <figcaption id="memoryLightboxCaption"></figcaption>
+      </figure>
+      <button class="memory-lightbox-nav memory-lightbox-next" id="memoryLightboxNext" type="button"></button>
     </div>
   </div>
 
